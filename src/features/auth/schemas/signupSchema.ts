@@ -1,6 +1,6 @@
 import * as z from 'zod'
 import type { SignupRequest } from '../api/types'
-import { collapseSpaces, email, employeeCode, fullName, newPassword } from './rules'
+import { collapseSpaces, confirmationMatches, email, employeeCode, fullName, newPassword } from './rules'
 
 export const signupSchema = z
   .object({
@@ -14,16 +14,7 @@ export const signupSchema = z
     role: z.string().refine(v => v === 'Agent' || v === 'Manager', 'Select your role.'),
     departmentId: z.string().regex(/^[1-9]\d*$/, 'Select your department.'),
   })
-  .refine(v => !v.confirmPassword || v.password === v.confirmPassword, {
-    path: ['confirmPassword'],
-    message: 'Passwords do not match.',
-    // Run even while other fields (e.g. the still-empty step 2) have errors: by default zod skips
-    // object-level checks once any field has failed.
-    when: ({ value }) => {
-      const v = value as Partial<Record<'password' | 'confirmPassword', unknown>>
-      return typeof v.password === 'string' && typeof v.confirmPassword === 'string'
-    },
-  })
+  .refine(...confirmationMatches('password', 'confirmPassword'))
 
 /** What the form holds: plain strings, so the role and department can start empty. */
 export type SignupFormValues = z.input<typeof signupSchema>
