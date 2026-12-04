@@ -1,0 +1,91 @@
+.stepper {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  gap: 10px;
+  flex: none;
+}
+
+.marker {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 15px;
+  background: var(--color-surface-muted);
+  color: var(--color-placeholder);
+}
+
+.marker svg {
+  width: 18px;
+  height: 18px;
+}
+
+.text {
+  display: grid;
+  line-height: 1.3;
+  padding-top: 5px;
+}
+
+.name {
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--color-placeholder);
+}
+
+.caption {
+  font-size: 14px;
+  color: var(--color-placeholder);
+}
+
+.line {
+  flex: 1;
+  min-width: 24px;
+  height: 2px;
+  margin: 15px 12px 0;
+  border-radius: 1px;
+  background: var(--color-step-line-idle);
+}
+
+.done .marker {
+  background: var(--color-step-done-bg);
+  color: var(--color-step);
+}
+
+.current .marker {
+  background: var(--color-step);
+  color: #fff;
+}
+
+.done .name,
+.current .name {
+  color: var(--color-text);
+}
+
+.done .caption,
+.current .caption {
+  color: var(--color-muted);
+}
+
+.lineDone {
+  background: var(--color-step-line);
+}
+
+@media (max-width: 600px) {
+  .caption {
+    display: none;
+  }
+
+  .line {
+    margin-inline: 8px;
+  }
+}
