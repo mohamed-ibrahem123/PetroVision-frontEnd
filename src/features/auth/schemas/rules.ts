@@ -28,7 +28,7 @@ export const fullName = z
   .pipe(
     z
       .string()
-      .min(1, { error: 'Enter your full name.', abort: true })
+      .min(1, 'Enter your full name.')
       .min(LIMITS.fullNameMin, `Name must be at least ${LIMITS.fullNameMin} characters.`)
       .max(LIMITS.fullNameMax, `Name must be ${LIMITS.fullNameMax} characters or fewer.`)
       .regex(FULL_NAME, 'Use letters, spaces, apostrophes, dots or hyphens only.'),
@@ -37,14 +37,14 @@ export const fullName = z
 export const email = z
   .string()
   .trim()
-  .min(1, { error: 'Enter your work email.', abort: true })
+  .min(1, 'Enter your work email.')
   .max(LIMITS.emailMax, `Email must be ${LIMITS.emailMax} characters or fewer.`)
   .pipe(z.email('Enter a valid email, like name@company.com.'))
 
 export const employeeCode = z
   .string()
   .trim()
-  .min(1, { error: 'Enter your employee ID.', abort: true })
+  .min(1, 'Enter your employee ID.')
   .max(LIMITS.employeeCodeMax, `Employee ID must be ${LIMITS.employeeCodeMax} characters or fewer.`)
   .regex(EMPLOYEE_CODE, "Use letters, digits, '.', '_' or '-' only, starting with a letter or digit.")
 
@@ -58,7 +58,7 @@ export const PASSWORD_RULES = [
 
 export const newPassword = z
   .string()
-  .min(1, { error: 'Create a password.', abort: true })
+  .min(1, 'Create a password.')
   .refine(v => PASSWORD_RULES.every(rule => rule.test(v)), 'Password does not meet all the requirements below.')
   .refine(v => utf8Length(v) <= LIMITS.passwordMaxBytes, `Password is too long (${LIMITS.passwordMaxBytes} characters at most).`)
   .refine(v => v.trim() === v, 'Password cannot start or end with a space.')

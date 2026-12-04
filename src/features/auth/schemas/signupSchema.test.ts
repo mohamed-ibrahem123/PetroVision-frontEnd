@@ -61,6 +61,11 @@ describe('signupSchema', () => {
     expect(errorsFor({ password, confirmPassword: password }).password).toMatch(message)
   })
 
+  it('checks the confirmation even while later steps are still empty', () => {
+    const result = signupSchema.safeParse({ ...emptySignupForm, password: 'Str0ngPass', confirmPassword: 'other' })
+    expect(result.error?.issues.find(i => i.path[0] === 'confirmPassword')?.message).toBe('Passwords do not match.')
+  })
+
   it('requires the confirmation to match', () => {
     expect(errorsFor({ confirmPassword: 'Str0ngPas' }).confirmPassword).toBe('Passwords do not match.')
     expect(errorsFor({ confirmPassword: '' }).confirmPassword).toBe('Re-enter your password.')
@@ -71,7 +76,7 @@ describe('signupSchema', () => {
   })
 
   it('only offers the roles sign-up allows', () => {
-    expect(errorsFor({ role: 'Owner' as never }).role).toBe('Select your role.')
+    expect(errorsFor({ role: 'Owner' }).role).toBe('Select your role.')
     expect(errorsFor({ role: '' }).role).toBe('Select your role.')
   })
 

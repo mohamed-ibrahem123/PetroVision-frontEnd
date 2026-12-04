@@ -10,7 +10,6 @@
 }
 
 .required {
-  color: var(--color-danger);
   margin-left: 2px;
 }
 
@@ -91,8 +90,7 @@
   cursor: pointer;
 }
 
-.select:invalid,
-.select option[value=''] {
+.select:has(option[value='']:checked) {
   color: var(--color-placeholder);
 }
 
@@ -107,7 +105,8 @@
   pointer-events: none;
 }
 
-.invalid .input {
+.invalid .input,
+.invalid .input:hover:not(:disabled) {
   border-color: var(--color-danger);
 }
 

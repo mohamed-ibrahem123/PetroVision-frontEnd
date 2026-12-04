@@ -1,0 +1,28 @@
+.form {
+  display: grid;
+  gap: 24px;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+}
+
+.actions > * {
+  flex: 1;
+}
+
+.footer {
+  text-align: center;
+  font-size: 16px;
+  color: var(--color-placeholder);
+}
+
+.footer a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.footer a:hover {
+  text-decoration: underline;
+}
