@@ -45,3 +45,15 @@ export interface LoginResponse {
   expiresAt: string
   user: User
 }
+
+export interface ForgotPasswordRequest {
+  /** Employee code or email. */
+  identifier: string
+}
+
+export interface ResetPasswordRequest {
+  identifier: string
+  /** The 6-digit code from the email. */
+  code: string
+  newPassword: string
+}
