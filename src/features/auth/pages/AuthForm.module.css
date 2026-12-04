@@ -1,3 +1,4 @@
+/* Shared by the single-form auth pages (sign in, forgot password, reset password). */
 .form {
   display: grid;
   gap: 20px;
@@ -8,11 +9,27 @@
   gap: 18px;
 }
 
+.passwordGroup {
+  display: grid;
+  gap: 8px;
+}
+
 .options {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   margin-top: -6px;
+}
+
+.textLink {
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.textLink:hover {
+  text-decoration: underline;
 }
 
 .footer {
