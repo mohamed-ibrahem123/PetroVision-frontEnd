@@ -25,6 +25,18 @@
   color: #6e4100;
 }
 
+.success {
+  background: var(--color-success-soft);
+  border-color: rgb(7 122 61 / 0.3);
+  color: #05582c;
+}
+
+.info {
+  background: var(--color-primary-soft);
+  border-color: rgb(14 76 107 / 0.25);
+  color: var(--color-primary);
+}
+
 .body {
   display: grid;
   gap: 6px;

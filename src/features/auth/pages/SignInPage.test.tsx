@@ -12,14 +12,15 @@ const LOGIN_OK = {
   user: { id: 3, fullName: 'Ahmed S.', employeeCode: '4710', email: 'ahmed@petrovision.com', role: 'Agent', departmentId: 1, departmentName: 'Unit 1', mustChangePassword: false, permissions: [] },
 }
 
-function renderSignIn(from?: string) {
+function renderSignIn(from?: string, extraState?: object) {
   const router = createMemoryRouter(
     [
       { path: '/sign-in', element: <SignInPage /> },
       { path: '/', element: <p>home page</p> },
       { path: '/alerts', element: <p>alerts page</p> },
+      { path: '/forgot-password', element: <p>forgot page</p> },
     ],
-    { initialEntries: [{ pathname: '/sign-in', state: from ? { from } : undefined }] },
+    { initialEntries: [{ pathname: '/sign-in', state: from || extraState ? { from, ...extraState } : undefined }] },
   )
   render(<RouterProvider router={router} />)
   return userEvent.setup()
@@ -106,6 +107,21 @@ describe('SignInPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent("Your account is awaiting your manager's approval.")
     expect(password()).toHaveValue('Agent@123')
+  })
+
+  it('links to password reset', async () => {
+    mockApi({})
+    const user = renderSignIn()
+    await user.click(screen.getByRole('link', { name: 'Forgot password?' }))
+    expect(screen.getByText('forgot page')).toBeInTheDocument()
+  })
+
+  it('confirms a password reset and fills in the account', () => {
+    mockApi({})
+    renderSignIn(undefined, { notice: 'Password changed. You can log in with the new password.', identifier: '4710' })
+
+    expect(screen.getByRole('status')).toHaveTextContent('Password changed.')
+    expect(identifier()).toHaveValue('4710')
   })
 
   it('reports an unreachable server', async () => {
