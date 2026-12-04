@@ -1,0 +1,69 @@
+.fields {
+  display: grid;
+  gap: 18px;
+}
+
+.passwordGroup {
+  display: grid;
+  gap: 8px;
+}
+
+.summary {
+  display: grid;
+  gap: 16px;
+}
+
+.section {
+  border: 1px solid var(--color-step-line-idle);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.sectionTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.edit {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-primary);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.edit:hover {
+  background: var(--color-primary-soft);
+}
+
+.list {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 8px 20px;
+  margin: 0;
+}
+
+.list dt {
+  color: var(--color-muted);
+}
+
+.list dd {
+  margin: 0;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.note {
+  font-size: 15px;
+  color: var(--color-muted);
+}

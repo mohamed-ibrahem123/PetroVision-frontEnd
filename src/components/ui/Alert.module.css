@@ -1,0 +1,42 @@
+.alert {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid;
+  font-size: 15px;
+}
+
+.alert svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.danger {
+  background: var(--color-danger-soft);
+  border-color: rgb(196 50 10 / 0.35);
+  color: #8a2306;
+}
+
+.warning {
+  background: var(--color-warning-soft);
+  border-color: rgb(154 91 0 / 0.3);
+  color: #6e4100;
+}
+
+.body {
+  display: grid;
+  gap: 6px;
+}
+
+.action {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}

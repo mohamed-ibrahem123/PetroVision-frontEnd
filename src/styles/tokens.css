@@ -1,0 +1,33 @@
+/* Design tokens taken from the Figma screens (Sign Up, Sign In, Facility info, Submit successful). */
+:root {
+  --color-primary: #0e4c6b;
+  --color-primary-hover: #0b3e58;
+  --color-primary-soft: #e7eff3;
+  --color-step: #1d46ad;
+  --color-step-done-bg: #e8edf7;
+  --color-step-line: #8ea2d6;
+  --color-step-line-idle: #e6e9ee;
+
+  --color-text: #1f2a30;
+  --color-label: #3c4e59;
+  --color-muted: #5c6b74;
+  --color-placeholder: #8f99a0;
+  --color-border: #b3babf;
+  --color-border-strong: #6c7a82;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f6f8f9;
+
+  --color-danger: #c4320a;
+  --color-danger-soft: #fdf1ed;
+  --color-success: #077a3d;
+  --color-success-soft: #e8f4ed;
+  --color-warning: #9a5b00;
+  --color-warning-soft: #fff6e6;
+
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --shadow-focus: 0 0 0 3px rgb(14 76 107 / 0.22);
+  --shadow-focus-danger: 0 0 0 3px rgb(196 50 10 / 0.2);
+  --control-height: 50px;
+}

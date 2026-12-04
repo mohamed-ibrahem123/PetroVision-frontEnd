@@ -1,0 +1,84 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100%;
+}
+
+.hero {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  background: var(--color-primary) url('../../../assets/brand/refinery-hero.jpg') left top / cover no-repeat;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 32px 48px;
+}
+
+.header {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin-bottom: 28px;
+  text-align: center;
+}
+
+.logo {
+  width: 56px;
+  height: auto;
+  margin-bottom: 12px;
+}
+
+.title {
+  font-size: 32px;
+  line-height: 1.2;
+  font-weight: 500;
+  color: var(--color-primary);
+}
+
+.subtitle {
+  max-width: 380px;
+  font-size: 18px;
+  line-height: 1.35;
+  color: var(--color-muted);
+}
+
+.body {
+  display: grid;
+  gap: 28px;
+  width: 100%;
+  max-width: 640px;
+  justify-items: center;
+}
+
+.content {
+  width: 100%;
+  max-width: 500px;
+}
+
+@media (max-width: 960px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .hero {
+    display: none;
+  }
+
+  .panel {
+    padding: 32px 20px 40px;
+  }
+}
+
+@media (max-width: 480px) {
+  .title {
+    font-size: 26px;
+  }
+
+  .subtitle {
+    font-size: 16px;
+  }
+}
