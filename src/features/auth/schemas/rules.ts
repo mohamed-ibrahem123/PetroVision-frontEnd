@@ -12,6 +12,9 @@ export const LIMITS = {
   /** BCrypt only hashes the first 72 bytes: anything after would be silently ignored. */
   passwordMaxBytes: 72,
   identifierMax: 150,
+  resetCodeLength: 6,
+  /** AuthService.ResetCodeResendDelay: a new code is not sent sooner than this. */
+  resendDelaySeconds: 60,
 } as const
 
 /** Letters in any script (Arabic included), spaces, apostrophes, dots and hyphens. */
@@ -62,3 +65,42 @@ export const newPassword = z
   .refine(v => PASSWORD_RULES.every(rule => rule.test(v)), 'Password does not meet all the requirements below.')
   .refine(v => utf8Length(v) <= LIMITS.passwordMaxBytes, `Password is too long (${LIMITS.passwordMaxBytes} characters at most).`)
   .refine(v => v.trim() === v, 'Password cannot start or end with a space.')
+
+/** Employee code or email, as the login and password-reset endpoints accept it. */
+export const identifier = z
+  .string()
+  .trim()
+  .min(1, 'Enter your employee ID or email.')
+  .max(LIMITS.identifierMax, `This must be ${LIMITS.identifierMax} characters or fewer.`)
+
+/** The 6-digit reset code; spaces from copy-pasting ("123 456") are ignored. */
+export const resetCode = z
+  .string()
+  .transform(v => v.replace(/\s/g, ''))
+  .pipe(
+    z
+      .string()
+      .min(1, 'Enter the code from the email.')
+      .regex(new RegExp(`^\\d{${LIMITS.resetCodeLength}}$`), `The code is ${LIMITS.resetCodeLength} digits.`),
+  )
+
+/**
+ * Object-level check that a confirmation field matches its password.
+ * It runs even while other fields still have errors (zod skips object checks by default once a field fails).
+ */
+export function confirmationMatches<K extends string, C extends string>(
+  passwordKey: K,
+  confirmKey: C,
+): [(v: Record<K | C, string>) => boolean, z.core.$ZodCustomParams] {
+  return [
+    v => !v[confirmKey] || v[passwordKey] === v[confirmKey],
+    {
+      path: [confirmKey],
+      message: 'Passwords do not match.',
+      when: ({ value }: { value: unknown }) => {
+        const v = value as Partial<Record<string, unknown>>
+        return typeof v[passwordKey] === 'string' && typeof v[confirmKey] === 'string'
+      },
+    },
+  ]
+}

@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { Alert } from '../../../components/ui/Alert'
 import { Button } from '../../../components/ui/Button'
@@ -11,10 +11,11 @@ import { TextField } from '../../../components/ui/TextField'
 import { getSession, saveSession } from '../../../lib/auth/session'
 import { authApi } from '../api/authApi'
 import { mapSigninError, type SigninErrorResult } from '../api/signinErrors'
+import type { SignInNotice } from './ResetPasswordPage'
 import { AuthLayout } from '../components/AuthLayout'
 import { LIMITS } from '../schemas/rules'
 import { signinSchema, type SigninFormValues } from '../schemas/signinSchema'
-import styles from './SignInPage.module.css'
+import styles from './AuthForm.module.css'
 
 /** Only same-app paths are followed after sign-in (no open redirect to another site). */
 const safeRedirect = (from: unknown) => (typeof from === 'string' && from.startsWith('/') && !from.startsWith('//') ? from : '/')
@@ -23,18 +24,25 @@ export function SignInPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const [failure, setFailure] = useState<SigninErrorResult>()
+  // e.g. "Password changed..." after a reset
+  const arrival = location.state as Partial<SignInNotice> | null
+  const notice = !failure && typeof arrival?.notice === 'string' ? arrival.notice : undefined
 
   const {
     register,
     handleSubmit,
     resetField,
     setFocus,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<SigninFormValues>({
     resolver: zodResolver(signinSchema),
     mode: 'onTouched',
-    defaultValues: { identifier: '', password: '', rememberMe: false },
+    defaultValues: { identifier: typeof arrival?.identifier === 'string' ? arrival.identifier : '', password: '', rememberMe: false },
   })
+
+  // carried to "Forgot password?" so the user does not type it twice
+  const typedIdentifier = useWatch({ control, name: 'identifier' })
 
   const destination = safeRedirect((location.state as { from?: unknown } | null)?.from)
   if (getSession()) return <Navigate to={destination} replace />
@@ -59,6 +67,7 @@ export function SignInPage() {
     <AuthLayout title="Welcome back" subtitle="Securely access the PetroVision 360 facility safety management platform.">
       <form className={styles.form} onSubmit={event => void handleSubmit(onValid)(event)} noValidate aria-label="Sign in">
         {failure && <Alert tone={failure.tone}>{failure.message}</Alert>}
+        {notice && <Alert tone="success">{notice}</Alert>}
 
         <div className={styles.fields}>
           <TextField
@@ -87,6 +96,9 @@ export function SignInPage() {
 
         <div className={styles.options}>
           <Checkbox label="Keep me signed in" {...register('rememberMe')} />
+          <Link to="/forgot-password" state={{ identifier: typedIdentifier.trim() }} className={styles.textLink}>
+            Forgot password?
+          </Link>
         </div>
 
         <Button type="submit" block loading={isSubmitting} loadingText="Signing in…">

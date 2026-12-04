@@ -3,7 +3,7 @@
 React app for PetroVision 360, the AI safety monitoring platform for refineries.
 It talks to the [PetroVision API](https://github.com/mohamed-diaa-24/PetroVision) (ASP.NET Core).
 
-**Done so far:** sign-up (3 steps), the "request submitted" screen, sign-in, and session handling.
+**Done so far:** sign-up (3 steps), the "request submitted" screen, sign-in, forgot / reset password, and session handling.
 
 ## Run it
 
@@ -44,6 +44,13 @@ To point at another API, copy `.env.example` to `.env` and set `VITE_DEV_API_TAR
 
 Demo accounts from the API seed data: `1001` / `Manager@123` (manager), `4710` / `Agent@123` (agent).
 
+**Password reset in development:** the API does not send real emails yet; it writes them to its log.
+Get the 6-digit code with:
+
+```bash
+docker compose logs api | grep -A3 "password reset code"
+```
+
 ## Structure
 
 ```
@@ -55,7 +62,7 @@ src/
     schemas/           zod validation rules (mirror the backend DTOs)
     components/        auth layout, stepper, password checklist
     steps/             the three sign-up steps
-    pages/             sign-up, submitted, sign-in
+    pages/             sign-up, submitted, sign-in, forgot / reset password
   lib/api/client.ts    fetch wrapper: every failure becomes an ApiError
   lib/auth/session.ts  JWT storage
   styles/              design tokens from Figma, global styles
@@ -89,5 +96,5 @@ The design was adapted to what the API supports:
 - **"Upload evidence" became "Review & submit".** Sign-up does not accept files.
 - **Success screen text.** New accounts wait for approval (by the department manager, or by the owner for
   managers), so the screen says so and links to sign-in instead of the dashboard.
-- **Sign-in.** "Keep me signed in" is off by default. "Forgot password" will come with its own screens
-  (the API already supports it).
+- **Sign-in.** "Keep me signed in" is off by default (control-room computers are shared).
+- **Forgot / reset password.** Not in the design; built with the same layout and controls.
