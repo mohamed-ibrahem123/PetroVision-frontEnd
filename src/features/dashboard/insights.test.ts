@@ -68,6 +68,12 @@ describe('safetySummary', () => {
     expect(result.tone).toBe('warning')
   })
 
+  it('counts a paused camera that is offline too', () => {
+    const offlineMuted = { id: 1, name: 'Cam 1', location: 'Gate A', health: 'Offline', isMuted: true, mutedUntil: '2026-12-05T17:34:00Z', muteReason: 'Testing mute', lastSeenAt: null, models: ['PPE'] } as const
+    const result = safetySummary({ ...base, camerasOnline: 3, cameras: [{ ...offlineMuted, models: [...offlineMuted.models] }] })
+    expect(result.text).toBe('Monitoring 3 of 4 cameras. 1 camera is offline and should be checked. PPE alerts are paused on 1 camera.')
+  })
+
   it('mentions alerts waiting for review', () => {
     expect(safetySummary({ ...base, activeAlerts: 2 }).text).toMatch(/2 alerts waiting for review/)
   })

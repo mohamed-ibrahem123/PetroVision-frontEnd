@@ -121,6 +121,24 @@ describe('Dashboard (manager)', () => {
     expect(screen.getByText(/PPE alerts are paused on 1 camera\./)).toBeInTheDocument()
   })
 
+  it('still shows the mute of a camera that is offline', async () => {
+    signIn()
+    const until = new Date(now.getTime() + 15 * 60_000)
+    const cameras = dashboard().cameras.map(c =>
+      c.id === 4 ? { ...c, isMuted: true, mutedUntil: until.toISOString(), muteReason: 'Testing mute' } : c,
+    )
+    mockApi({ 'GET /api/Dashboard': () => jsonResponse(200, dashboard({ cameras })) })
+    renderApp()
+
+    const health = await screen.findByRole('region', { name: 'Camera health' })
+    expect(within(health).getByText(/offline · last seen \d\d:\d\d · PPE paused until \d\d:\d\d/)).toBeInTheDocument()
+    expect(within(health).getByText('Reason: Testing mute')).toBeInTheDocument()
+
+    const attention = screen.getByRole('region', { name: 'Needs your attention' })
+    expect(within(attention).getByText('Cam 4 offline')).toBeInTheDocument()
+    expect(within(attention).getByText('Cam 4: PPE alerts paused')).toBeInTheDocument()
+  })
+
   it('puts the counts on the sidebar and shows the management section', async () => {
     signIn()
     mockApi({ 'GET /api/Dashboard': () => jsonResponse(200, dashboard({ openIncidents: 1, activeIncident: INCIDENT })) })
@@ -215,6 +233,58 @@ describe('Dashboard (manager)', () => {
     expect(await screen.findByRole('status')).toHaveTextContent('Your session has ended. Sign in again to continue.')
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeInTheDocument()
     expect(sessionStorage.getItem('petrovision.session')).toBeNull()
+  })
+})
+
+describe('Notifications', () => {
+  const push = (event: string, payload: unknown) => {
+    for (const listener of realtime.listeners) listener(event, payload)
+  }
+
+  it('shows a toast for a new alert and merges a burst from the same camera', async () => {
+    signIn()
+    mockApi({ 'GET /api/Dashboard': () => jsonResponse(200, dashboard()) })
+    renderApp()
+    await screen.findByText('5 Low · 2 Medium')
+
+    const alert = { id: 41, type: 'PPE', level: 'Medium', cameraId: 2, cameraName: 'Cam 2', location: 'Zone A' }
+    push('AlertCreated', alert)
+    push('AlertCreated', { ...alert, id: 42 })
+
+    const toast = await screen.findByRole('status', { name: 'PPE missing' })
+    expect(toast).toHaveTextContent('Cam 2 · Zone A')
+    expect(within(toast).getByLabelText('2 times')).toBeInTheDocument()
+    expect(within(toast).getByRole('link', { name: 'View' })).toHaveAttribute('href', '/alerts/42')
+  })
+
+  it('keeps an incident on screen until it is dismissed or someone takes it', async () => {
+    signIn()
+    mockApi({ 'GET /api/Dashboard': () => jsonResponse(200, dashboard()) })
+    const user = renderApp()
+    await screen.findByText('5 Low · 2 Medium')
+
+    const incident = { id: 8, type: 'Fire', status: 'Active', cameraName: 'Cam 5', location: 'Zone C', handlerId: null, handler: null }
+    push('IncidentCreated', incident)
+    expect(await screen.findByRole('alert', { name: 'Fire detected' })).toBeInTheDocument()
+
+    push('IncidentUpdated', { ...incident, status: 'Acknowledged', handlerId: 9, handler: 'Mona K.' })
+    await waitFor(() => expect(screen.queryByRole('alert', { name: 'Fire detected' })).not.toBeInTheDocument())
+    const taken = screen.getByRole('status', { name: 'Incident acknowledged' })
+    expect(taken).toHaveTextContent('Mona K. is handling the fire at Cam 5.')
+
+    await user.click(within(taken).getByRole('button', { name: /dismiss/i }))
+    expect(screen.queryByRole('status', { name: 'Incident acknowledged' })).not.toBeInTheDocument()
+  })
+
+  it('names a camera that goes offline', async () => {
+    signIn()
+    mockApi({ 'GET /api/Dashboard': () => jsonResponse(200, dashboard()) })
+    renderApp()
+    await screen.findByText('5 Low · 2 Medium')
+
+    push('CameraStatusChanged', { cameraId: 2, health: 'Offline', lastSeenAt: null })
+
+    expect(await screen.findByRole('status', { name: 'Camera offline' })).toHaveTextContent('Cam 2 stopped reporting.')
   })
 })
 
