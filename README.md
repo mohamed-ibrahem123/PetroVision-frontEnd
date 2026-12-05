@@ -70,6 +70,12 @@ src/
     insights.ts        card captions, safety summary, availability (unit tested)
     components/        cards, latest events, camera health, setup checklist, incident banner
     pages/             manager / agent dashboard, owner dashboard
+  features/configuration/
+    api/               /api/Cameras: list, add, edit, models, mute, remove, test connection
+    schemas/           camera, model tuning and pause rules (mirror the backend DTOs and StreamUrlRules)
+    useCameras.ts      list / one camera, reloaded on camera events
+    components/        settings sections (detection, pause, camera, remove), connection test
+    pages/             camera list, add camera, camera settings
   lib/api/client.ts    fetch wrapper: every failure becomes an ApiError
   lib/api/authorized.ts  adds the token; a 401 ends the session and returns to sign-in
   lib/auth/session.ts  JWT storage
@@ -125,6 +131,27 @@ Every page shows a toast (top right) for what arrives over SignalR:
 Hovering or focusing a toast keeps it. With the tab in the background the title counts what arrived:
 "(2) Petro Vision 360". Rules: `src/app/shell/realtimeToasts.ts` (unit tested).
 
+## Configuration
+
+For managers, and for agents with **Manage cameras** or **Edit model settings** (the same rules as the API).
+
+| Screen | What it does |
+|---|---|
+| `/configuration` | Every camera with its status and which hazards it watches (PPE, falls, fire, smoke; PPE paused until when). Cameras that watch nothing are counted. |
+| `/configuration/cameras/new` | Add a camera: name, location, stream URL (rtsp, rtsps, rtmp, http, https), optional AI live view, models. Test the connection first if you like. |
+| `/configuration/cameras/:id` | Turn models on or off and tune them; pause PPE alerts (15 min to 12 h, with a reason); edit the camera; remove it (type its name). |
+
+| Permission | Can |
+|---|---|
+| Manage cameras | add, edit, pause and remove cameras; sees stream passwords |
+| Edit model settings | turn models on and off and tune them; sees the rest read-only, passwords masked |
+
+Tuning limits are the API's: alert from 10–100 % confidence, quiet for 0–1440 minutes after an alert, keep
+snapshots 1–365 days. The AI engine reads the settings every 30 seconds.
+
+If someone else changes the camera while it is open, the page shows their change at once, keeps what you had
+not saved yet, and says so.
+
 ## Differences from the Figma design
 
 The design was adapted to what the API supports:
@@ -138,4 +165,6 @@ The design was adapted to what the API supports:
 - **Forgot / reset password.** Not in the design; built with the same layout and controls.
 - **Dashboard.** "1 model failed" is not shown: the API has no such state (a camera is online or offline).
   The header has no Inbox yet. The owner dashboard has no design; it reuses the same cards and lists.
+- **Configuration.** The design has no screen for it; it follows the setup checklist's wording and the
+  settings layout used across the app.
 - **Pages not built yet** (live monitoring, alerts, incidents...) open a placeholder, so every link already works.
