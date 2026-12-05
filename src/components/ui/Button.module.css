@@ -38,6 +38,15 @@
   background: var(--color-primary-soft);
 }
 
+.danger {
+  background: var(--color-danger);
+  color: #fff;
+}
+
+.danger:hover:not(:disabled) {
+  background: #a32a08;
+}
+
 .button:disabled {
   cursor: not-allowed;
   opacity: 0.6;
