@@ -1,0 +1,13 @@
+// Times are shown in 24-hour format like the design ("22:48"), in the viewer's time zone.
+const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+const dayAndClock = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+
+/** "22:48" today, "3 Dec, 22:48" on another day. */
+export function formatTime(iso: string | Date, now = new Date()): string {
+  const date = typeof iso === 'string' ? new Date(iso) : iso
+  if (Number.isNaN(date.getTime())) return '—'
+  return date.toDateString() === now.toDateString() ? clock.format(date) : dayAndClock.format(date)
+}
+
+/** "1 camera", "3 cameras". */
+export const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`
