@@ -4,13 +4,16 @@ import type { DashboardCamera } from '../api/types'
 import { modelList } from '../insights'
 import styles from './Dashboard.module.css'
 
+const paused = (camera: DashboardCamera) =>
+  camera.isMuted ? (camera.mutedUntil ? ` · PPE paused until ${formatTime(camera.mutedUntil)}` : ' · PPE paused') : ''
+
+// Offline wins the dot (nothing is watched), but a mute is still shown: the camera comes back with PPE paused.
 function state(camera: DashboardCamera) {
   if (camera.health === 'Offline') {
-    return { dot: styles.dotOffline, text: camera.lastSeenAt ? `offline · last seen ${formatTime(camera.lastSeenAt)}` : 'offline · never connected' }
+    const seen = camera.lastSeenAt ? `last seen ${formatTime(camera.lastSeenAt)}` : 'never connected'
+    return { dot: styles.dotOffline, text: `offline · ${seen}${paused(camera)}` }
   }
-  return camera.isMuted
-    ? { dot: styles.dotMuted, text: camera.mutedUntil ? `online · PPE paused until ${formatTime(camera.mutedUntil)}` : 'online · PPE paused' }
-    : { dot: styles.dotOnline, text: 'online' }
+  return camera.isMuted ? { dot: styles.dotMuted, text: `online${paused(camera)}` } : { dot: styles.dotOnline, text: 'online' }
 }
 
 export function CameraHealthCard({ cameras }: { cameras: DashboardCamera[] }) {

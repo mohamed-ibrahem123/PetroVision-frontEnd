@@ -121,6 +121,24 @@ describe('Dashboard (manager)', () => {
     expect(screen.getByText(/PPE alerts are paused on 1 camera\./)).toBeInTheDocument()
   })
 
+  it('still shows the mute of a camera that is offline', async () => {
+    signIn()
+    const until = new Date(now.getTime() + 15 * 60_000)
+    const cameras = dashboard().cameras.map(c =>
+      c.id === 4 ? { ...c, isMuted: true, mutedUntil: until.toISOString(), muteReason: 'Testing mute' } : c,
+    )
+    mockApi({ 'GET /api/Dashboard': () => jsonResponse(200, dashboard({ cameras })) })
+    renderApp()
+
+    const health = await screen.findByRole('region', { name: 'Camera health' })
+    expect(within(health).getByText(/offline · last seen \d\d:\d\d · PPE paused until \d\d:\d\d/)).toBeInTheDocument()
+    expect(within(health).getByText('Reason: Testing mute')).toBeInTheDocument()
+
+    const attention = screen.getByRole('region', { name: 'Needs your attention' })
+    expect(within(attention).getByText('Cam 4 offline')).toBeInTheDocument()
+    expect(within(attention).getByText('Cam 4: PPE alerts paused')).toBeInTheDocument()
+  })
+
   it('puts the counts on the sidebar and shows the management section', async () => {
     signIn()
     mockApi({ 'GET /api/Dashboard': () => jsonResponse(200, dashboard({ openIncidents: 1, activeIncident: INCIDENT })) })
