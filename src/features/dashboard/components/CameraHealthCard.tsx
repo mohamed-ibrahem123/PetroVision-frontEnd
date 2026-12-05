@@ -8,7 +8,9 @@ function state(camera: DashboardCamera) {
   if (camera.health === 'Offline') {
     return { dot: styles.dotOffline, text: camera.lastSeenAt ? `offline · last seen ${formatTime(camera.lastSeenAt)}` : 'offline · never connected' }
   }
-  return camera.isMuted ? { dot: styles.dotMuted, text: 'online · muted' } : { dot: styles.dotOnline, text: 'online' }
+  return camera.isMuted
+    ? { dot: styles.dotMuted, text: camera.mutedUntil ? `online · PPE paused until ${formatTime(camera.mutedUntil)}` : 'online · PPE paused' }
+    : { dot: styles.dotOnline, text: 'online' }
 }
 
 export function CameraHealthCard({ cameras }: { cameras: DashboardCamera[] }) {
@@ -38,6 +40,7 @@ export function CameraHealthCard({ cameras }: { cameras: DashboardCamera[] }) {
                 <span className={styles.cameraModels}>
                   {camera.location} · {camera.models.length ? `Models: ${modelList(camera.models)}` : 'No models'}
                 </span>
+                {camera.isMuted && camera.muteReason && <span className={styles.cameraModels}>Reason: {camera.muteReason}</span>}
               </li>
             )
           })}

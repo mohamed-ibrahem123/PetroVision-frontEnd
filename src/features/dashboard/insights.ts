@@ -22,6 +22,9 @@ export const availability = (online: number, total: number) => (total === 0 ? 0 
 
 export const offlineCameras = (cameras: DashboardCamera[]) => cameras.filter(c => c.health === 'Offline')
 
+/** Online cameras whose PPE alerts are paused (an offline camera is reported as offline instead). */
+export const mutedCameras = (cameras: DashboardCamera[]) => cameras.filter(c => c.isMuted && c.health === 'Online')
+
 /** One sentence for the "Safety activity" box. */
 export function safetySummary(d: Dashboard): { text: string; tone: 'ok' | 'warning' | 'danger' } {
   if (d.camerasTotal === 0) return { text: 'No cameras are connected yet.', tone: 'warning' }
@@ -32,9 +35,11 @@ export function safetySummary(d: Dashboard): { text: string; tone: 'ok' | 'warni
   }
 
   const monitoring = `Monitoring ${d.camerasOnline} of ${plural(d.camerasTotal, 'camera')}.`
+  const muted = mutedCameras(d.cameras).length
   const problems = [
     d.activeIncident && 'An incident needs to be acknowledged.',
     offline > 0 && `${plural(offline, 'camera')} ${offline === 1 ? 'is' : 'are'} offline and should be checked.`,
+    muted > 0 && `PPE alerts are paused on ${plural(muted, 'camera')}.`,
   ].filter(Boolean)
 
   if (problems.length) return { text: `${monitoring} ${problems.join(' ')}`, tone: d.activeIncident ? 'danger' : 'warning' }

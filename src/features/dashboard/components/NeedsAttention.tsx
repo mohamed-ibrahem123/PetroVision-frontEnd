@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import { CheckIcon } from '../../../components/ui/icons'
 import { formatTime, plural } from '../../../lib/format'
 import type { Dashboard } from '../api/types'
-import { offlineCameras } from '../insights'
+import { mutedCameras, offlineCameras } from '../insights'
 import styles from './Dashboard.module.css'
 
 const MAX_CAMERAS = 3
@@ -38,6 +38,16 @@ export function NeedsAttention({ data }: { data: Dashboard }) {
       title: `${camera.name} offline`,
       text: camera.lastSeenAt ? `No signal since ${formatTime(camera.lastSeenAt)}` : 'Has not connected yet',
       to: `/live-monitoring/${camera.id}`,
+      action: 'Open',
+    })
+  }
+  // A paused camera is reduced protection: the manager should see it until it ends.
+  for (const camera of mutedCameras(data.cameras)) {
+    items.push({
+      key: `muted-${camera.id}`,
+      title: `${camera.name}: PPE alerts paused`,
+      text: `${camera.mutedUntil ? `Until ${formatTime(camera.mutedUntil)}` : 'Paused'}${camera.muteReason ? ` · ${camera.muteReason}` : ''}`,
+      to: `/configuration/cameras/${camera.id}`,
       action: 'Open',
     })
   }

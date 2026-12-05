@@ -23,7 +23,10 @@ export interface DashboardCamera {
   name: string
   location: string
   health: CameraHealth
+  /** PPE alerts paused until mutedUntil. Fire, smoke and falls are never paused. */
   isMuted: boolean
+  mutedUntil: string | null
+  muteReason: string | null
   lastSeenAt: string | null
   /** Enabled models only. */
   models: DetectionType[]
