@@ -55,7 +55,7 @@ export function SetupChecklist({ data }: { data: Dashboard }) {
                   ? `${data.setup.camerasAdded} connected: ${data.cameras.map(c => `${c.name} · ${c.location}`).join(', ')}.`
                   : 'Connect the RTSP cameras that watch your area. You can test each connection before saving.'}
               </p>
-              <Link className={camerasDone ? styles.soft : styles.primary} to="/configuration">
+              <Link className={camerasDone ? styles.soft : styles.primary} to="/configuration/cameras/new">
                 {camerasDone ? 'Add another camera' : 'Add a camera'}
               </Link>
             </div>

@@ -4,6 +4,9 @@ import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage'
 import { SignInPage } from '../features/auth/pages/SignInPage'
 import { SignUpPage } from '../features/auth/pages/SignUpPage'
 import { SignUpSubmittedPage } from '../features/auth/pages/SignUpSubmittedPage'
+import { AddCameraPage } from '../features/configuration/pages/AddCameraPage'
+import { CameraSettingsPage } from '../features/configuration/pages/CameraSettingsPage'
+import { ConfigurationPage } from '../features/configuration/pages/ConfigurationPage'
 import { HomePage } from '../features/dashboard/pages/HomePage'
 import { NotFoundPage } from './NotFoundPage'
 import { PlaceholderPage } from './PlaceholderPage'
@@ -21,7 +24,6 @@ const PLANNED: [path: string, title: string][] = [
   ['team', 'Management team'],
   ['team-log', 'Team log'],
   ['analytics', 'Analytics'],
-  ['configuration/*', 'Configuration'],
   ['settings', 'Settings'],
 ]
 
@@ -33,7 +35,13 @@ export const routes: RouteObject[] = [
         <AppShell />
       </RequireAuth>
     ),
-    children: [{ index: true, element: <HomePage /> }, ...PLANNED.map(([path, title]) => ({ path, element: <PlaceholderPage title={title} /> }))],
+    children: [
+      { index: true, element: <HomePage /> },
+      { path: 'configuration', element: <ConfigurationPage /> },
+      { path: 'configuration/cameras/new', element: <AddCameraPage /> },
+      { path: 'configuration/cameras/:id', element: <CameraSettingsPage /> },
+      ...PLANNED.map(([path, title]) => ({ path, element: <PlaceholderPage title={title} /> })),
+    ],
   },
   { path: '/sign-in', element: <SignInPage /> },
   { path: '/forgot-password', element: <ForgotPasswordPage /> },
