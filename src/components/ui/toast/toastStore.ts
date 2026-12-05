@@ -30,6 +30,7 @@ const DEFAULT_DURATION_MS = 8000
 let toasts: Toast[] = []
 let nextId = 1
 const timers = new Map<number, ReturnType<typeof setTimeout>>()
+const held = new Set<number>()
 const listeners = new Set<() => void>()
 
 function emit(next: Toast[]) {
@@ -37,11 +38,27 @@ function emit(next: Toast[]) {
   for (const listener of listeners) listener()
 }
 
+const pageHidden = () => typeof document !== 'undefined' && document.visibilityState === 'hidden'
+
+// A toast only counts down while someone can see it: one that arrives while the user is in another tab
+// (Swagger, mail...) is still there when they come back, with its full time.
 function schedule(toast: Toast) {
   clearTimeout(timers.get(toast.id))
   timers.delete(toast.id)
+  if (held.has(toast.id) || pageHidden()) return
   const duration = toast.durationMs === undefined ? DEFAULT_DURATION_MS : toast.durationMs
   if (duration !== null) timers.set(toast.id, setTimeout(() => dismissToast(toast.id), duration))
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('visibilitychange', () => {
+    if (pageHidden()) {
+      for (const timer of timers.values()) clearTimeout(timer)
+      timers.clear()
+    } else {
+      for (const toast of toasts) schedule(toast)
+    }
+  })
 }
 
 export function pushToast(input: ToastInput): number {
@@ -70,6 +87,7 @@ export function pushToast(input: ToastInput): number {
 export function dismissToast(id: number) {
   clearTimeout(timers.get(id))
   timers.delete(id)
+  held.delete(id)
   if (toasts.some(t => t.id === id)) emit(toasts.filter(t => t.id !== id))
 }
 
@@ -82,9 +100,11 @@ export function dismissToastByKey(key: string) {
 export function holdToast(id: number) {
   clearTimeout(timers.get(id))
   timers.delete(id)
+  held.add(id)
 }
 
 export function releaseToast(id: number) {
+  held.delete(id)
   const toast = toasts.find(t => t.id === id)
   if (toast) schedule(toast)
 }
@@ -92,6 +112,7 @@ export function releaseToast(id: number) {
 export function clearToasts() {
   for (const timer of timers.values()) clearTimeout(timer)
   timers.clear()
+  held.clear()
   emit([])
 }
 

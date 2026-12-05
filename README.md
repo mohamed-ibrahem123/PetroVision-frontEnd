@@ -122,7 +122,7 @@ Every page shows a toast (top right) for what arrives over SignalR:
 | Camera offline / back online | With the camera's name |
 | PPE alerts paused / pause changed / resumed | Until when and why (muting an already muted camera shows its new end time) |
 
-Hovering or focusing a toast keeps it. With the tab in the background the title counts what arrived:
+Hovering or focusing a toast keeps it, and toasts only count down while the tab is visible: what arrived while you were in another tab (Swagger, mail) is still there when you come back. With the tab in the background the title counts what arrived:
 "(2) Petro Vision 360". Rules: `src/app/shell/realtimeToasts.ts` (unit tested).
 
 ## Differences from the Figma design
