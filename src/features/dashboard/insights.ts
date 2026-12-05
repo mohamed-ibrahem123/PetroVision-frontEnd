@@ -22,8 +22,8 @@ export const availability = (online: number, total: number) => (total === 0 ? 0 
 
 export const offlineCameras = (cameras: DashboardCamera[]) => cameras.filter(c => c.health === 'Offline')
 
-/** Online cameras whose PPE alerts are paused (an offline camera is reported as offline instead). */
-export const mutedCameras = (cameras: DashboardCamera[]) => cameras.filter(c => c.isMuted && c.health === 'Online')
+/** Cameras whose PPE alerts are paused, online or not: an offline camera comes back still paused. */
+export const mutedCameras = (cameras: DashboardCamera[]) => cameras.filter(c => c.isMuted)
 
 /** One sentence for the "Safety activity" box. */
 export function safetySummary(d: Dashboard): { text: string; tone: 'ok' | 'warning' | 'danger' } {
