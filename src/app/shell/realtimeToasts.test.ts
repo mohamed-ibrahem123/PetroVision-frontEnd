@@ -48,7 +48,10 @@ describe('toToast', () => {
   })
 
   it('reports a mute starting or ending, with the reason', () => {
-    const muted = camera({ isMuted: true, mutedUntil: '2026-12-05T17:47:00Z', muteReason: 'Crane lift' })
+    // Later today, so the time is shown without a date whatever day the tests run.
+    const later = new Date()
+    later.setHours(23, 47, 0, 0)
+    const muted = camera({ isMuted: true, mutedUntil: later.toISOString(), muteReason: 'Crane lift' })
     const paused = toToast('CamerasChanged', { action: 'updated', cameraId: 3, camera: muted }, ctx).show
     expect(paused).toMatchObject({ tone: 'warning', title: 'PPE alerts paused' })
     expect(paused?.message).toMatch(/^Cam 3 until \d\d:\d\d · Crane lift\. Fire, smoke and falls still alert\.$/)
