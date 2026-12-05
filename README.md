@@ -3,7 +3,8 @@
 React app for PetroVision 360, the AI safety monitoring platform for refineries.
 It talks to the [PetroVision API](https://github.com/mohamed-diaa-24/PetroVision) (ASP.NET Core).
 
-**Done so far:** sign-up (3 steps), the "request submitted" screen, sign-in, forgot / reset password, and session handling.
+**Done so far:** sign-up (3 steps), sign-in, forgot / reset password, the app shell (sidebar, header) and the dashboard
+for managers, agents and the owner, with live updates.
 
 ## Run it
 
@@ -55,7 +56,7 @@ docker compose logs api | grep -A3 "password reset code"
 
 ```
 src/
-  app/                 router, route guard, placeholder pages
+  app/                 router, route guard, app shell (sidebar, header), placeholder pages
   components/ui/       form controls, button, alert, icons (shared by every feature)
   features/auth/
     api/               typed API calls and server-error mapping
@@ -63,8 +64,16 @@ src/
     components/        auth layout, stepper, password checklist
     steps/             the three sign-up steps
     pages/             sign-up, submitted, sign-in, forgot / reset password
+  features/dashboard/
+    api/               GET /api/Dashboard (+ /owner), acknowledge incident
+    dashboardStore.ts  shared data: sidebar badges, incident banner and the page; live via SignalR
+    insights.ts        card captions, safety summary, availability (unit tested)
+    components/        cards, latest events, camera health, setup checklist, incident banner
+    pages/             manager / agent dashboard, owner dashboard
   lib/api/client.ts    fetch wrapper: every failure becomes an ApiError
+  lib/api/authorized.ts  adds the token; a 401 ends the session and returns to sign-in
   lib/auth/session.ts  JWT storage
+  lib/realtime/        one SignalR connection to /hubs/events (auto-reconnect)
   styles/              design tokens from Figma, global styles
 docker/                nginx config used by the Docker image
 ```
@@ -87,6 +96,20 @@ Fields are checked when the user leaves them, then live while they fix them. Eac
 "Next". Errors the server returns (duplicate email or employee ID, removed department) send the user back
 to the right step and field.
 
+## Dashboard
+
+| Who | What they see |
+|---|---|
+| Manager | Summary cards, latest events, camera health, safety summary, "needs your attention" (sign-up and camera requests, offline cameras). Until a camera runs a detection model: the setup checklist. |
+| Agent | The same without "needs your attention" and the management menu (team log / configuration only with that permission). During setup: a waiting screen that opens by itself. |
+| Owner | Every department: incidents needing attention, cameras online, manager requests, recent incidents. |
+
+An incident nobody acknowledged shows a red banner on every page, with **Acknowledge**.
+
+**Live updates:** the API pushes `AlertCreated`, `IncidentCreated`, `CameraStatusChanged`... over SignalR and the
+dashboard reloads (one request per burst). If the connection drops it reconnects by itself and the page polls every
+30 s meanwhile; the header shows Live / Reconnecting.
+
 ## Differences from the Figma design
 
 The design was adapted to what the API supports:
@@ -98,3 +121,6 @@ The design was adapted to what the API supports:
   managers), so the screen says so and links to sign-in instead of the dashboard.
 - **Sign-in.** "Keep me signed in" is off by default (control-room computers are shared).
 - **Forgot / reset password.** Not in the design; built with the same layout and controls.
+- **Dashboard.** "1 model failed" is not shown: the API has no such state (a camera is online or offline).
+  The header has no Inbox yet. The owner dashboard has no design; it reuses the same cards and lists.
+- **Pages not built yet** (live monitoring, alerts, incidents...) open a placeholder, so every link already works.

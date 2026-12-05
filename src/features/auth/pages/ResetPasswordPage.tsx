@@ -19,7 +19,9 @@ import styles from './ResetPasswordPage.module.css'
 
 export interface SignInNotice {
   notice: string
-  identifier: string
+  identifier?: string
+  /** success after a password reset, info when the session ended */
+  tone?: 'success' | 'info'
 }
 
 const formatSeconds = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`

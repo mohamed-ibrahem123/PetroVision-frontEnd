@@ -1,0 +1,108 @@
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 14px 24px 14px 28px;
+  background: #b0201f;
+  color: #fff;
+}
+
+.text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  flex: 1;
+  min-width: 0;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.label svg {
+  width: 24px;
+  height: 24px;
+}
+
+.detail {
+  font-size: 17px;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+}
+
+.view,
+.ack {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 100px;
+  height: 46px;
+  padding: 0 20px;
+  border-radius: var(--radius-md);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.view {
+  border: 1px solid rgb(255 255 255 / 0.85);
+  background: transparent;
+  color: #fff;
+}
+
+.view:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.ack {
+  border: 0;
+  background: #fff;
+  color: #b0201f;
+}
+
+.ack:hover:not(:disabled) {
+  background: #fdeceb;
+}
+
+.ack:disabled {
+  opacity: 0.75;
+  cursor: wait;
+}
+
+.view:focus-visible,
+.ack:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.error {
+  flex-basis: 100%;
+  font-size: 15px;
+}
+
+@media (max-width: 640px) {
+  .banner {
+    padding: 12px 14px;
+  }
+
+  .actions {
+    width: 100%;
+  }
+
+  .view,
+  .ack {
+    flex: 1;
+  }
+}
