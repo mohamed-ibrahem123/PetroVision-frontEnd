@@ -42,9 +42,9 @@ const dashboard = (overrides: Partial<Dashboard> = {}): Dashboard => ({
     { id: 10, kind: 'Alert', title: 'PPE missing', description: 'Cam 1 · Gate A', level: 'LOW', status: 'Dismissed', cameraId: 1, time: minutesAgo(9) },
   ],
   cameras: [
-    { id: 1, name: 'Cam 1', location: 'Gate A', health: 'Online', isMuted: false, lastSeenAt: minutesAgo(0), models: ['PPE'] },
-    { id: 2, name: 'Cam 2', location: 'Zone A', health: 'Online', isMuted: false, lastSeenAt: minutesAgo(0), models: ['PPE', 'Fall'] },
-    { id: 4, name: 'Cam 4', location: 'Yard', health: 'Offline', isMuted: false, lastSeenAt: minutesAgo(50), models: ['PPE'] },
+    { id: 1, name: 'Cam 1', location: 'Gate A', health: 'Online', isMuted: false, mutedUntil: null, muteReason: null, lastSeenAt: minutesAgo(0), models: ['PPE'] },
+    { id: 2, name: 'Cam 2', location: 'Zone A', health: 'Online', isMuted: false, mutedUntil: null, muteReason: null, lastSeenAt: minutesAgo(0), models: ['PPE', 'Fall'] },
+    { id: 4, name: 'Cam 4', location: 'Yard', health: 'Offline', isMuted: false, mutedUntil: null, muteReason: null, lastSeenAt: minutesAgo(50), models: ['PPE'] },
   ],
   attention: { pendingSignups: 2, pendingCameraRequests: 1, cameraRequesters: ['Mona K.'] },
   ...overrides,
@@ -100,6 +100,25 @@ describe('Dashboard (manager)', () => {
     expect(within(attention).getByText('2 waiting for approval')).toBeInTheDocument()
     expect(within(attention).getByText('1 request from Mona K.')).toBeInTheDocument()
     expect(within(attention).getByText('Cam 4 offline')).toBeInTheDocument()
+  })
+
+  it('shows a muted camera, until when and why, and asks the manager to keep an eye on it', async () => {
+    signIn()
+    const until = new Date(now.getTime() + 45 * 60_000)
+    const cameras = dashboard().cameras.map(c =>
+      c.id === 2 ? { ...c, isMuted: true, mutedUntil: until.toISOString(), muteReason: 'Crane lift at zone A' } : c,
+    )
+    mockApi({ 'GET /api/Dashboard': () => jsonResponse(200, dashboard({ cameras })) })
+    renderApp()
+
+    const health = await screen.findByRole('region', { name: 'Camera health' })
+    expect(within(health).getByText(/online · PPE paused until \d\d:\d\d/)).toBeInTheDocument()
+    expect(within(health).getByText('Reason: Crane lift at zone A')).toBeInTheDocument()
+
+    const attention = screen.getByRole('region', { name: 'Needs your attention' })
+    expect(within(attention).getByText('Cam 2: PPE alerts paused')).toBeInTheDocument()
+    expect(within(attention).getByText(/Until \d\d:\d\d · Crane lift at zone A/)).toBeInTheDocument()
+    expect(screen.getByText(/PPE alerts are paused on 1 camera\./)).toBeInTheDocument()
   })
 
   it('puts the counts on the sidebar and shows the management section', async () => {
@@ -165,7 +184,7 @@ describe('Dashboard (manager)', () => {
     signIn()
     mockApi({
       'GET /api/Dashboard': () =>
-        jsonResponse(200, dashboard({ needsSetup: true, setup: { camerasAdded: 1, camerasWithModels: 0, isComplete: false }, cameras: [{ id: 1, name: 'Cam 1', location: 'Gate A', health: 'Offline', isMuted: false, lastSeenAt: null, models: [] }] })),
+        jsonResponse(200, dashboard({ needsSetup: true, setup: { camerasAdded: 1, camerasWithModels: 0, isComplete: false }, cameras: [{ id: 1, name: 'Cam 1', location: 'Gate A', health: 'Offline', isMuted: false, mutedUntil: null, muteReason: null, lastSeenAt: null, models: [] }] })),
     })
     renderApp()
 

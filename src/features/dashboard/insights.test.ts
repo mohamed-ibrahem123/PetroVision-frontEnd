@@ -61,6 +61,13 @@ describe('safetySummary', () => {
     expect(safetySummary({ ...base, camerasTotal: 0, camerasOnline: 0 }).text).toBe('No cameras are connected yet.')
   })
 
+  it('says when ppe alerts are paused', () => {
+    const muted = { id: 8, name: 'Cam 8', location: 'Pump room', health: 'Online', isMuted: true, mutedUntil: '2026-12-05T19:30:00Z', muteReason: 'Crane lift', lastSeenAt: null, models: ['PPE'] } as const
+    const result = safetySummary({ ...base, cameras: [{ ...muted, models: [...muted.models] }] })
+    expect(result.text).toBe('Monitoring 4 of 4 cameras. PPE alerts are paused on 1 camera.')
+    expect(result.tone).toBe('warning')
+  })
+
   it('mentions alerts waiting for review', () => {
     expect(safetySummary({ ...base, activeAlerts: 2 }).text).toMatch(/2 alerts waiting for review/)
   })
