@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { DashboardCamera } from '../../features/dashboard/api/types'
+import type { RealtimeEvent } from '../../lib/realtime/realtime'
 import { toToast, type ToastContext } from './realtimeToasts'
 
 const camera = (overrides: Partial<DashboardCamera> = {}): DashboardCamera => ({
@@ -56,8 +57,51 @@ describe('toToast', () => {
     expect(resumed.show).toMatchObject({ tone: 'success', title: 'PPE alerts resumed' })
   })
 
+  it('reports a new end time or reason when an already muted camera is muted again', () => {
+    const muted = camera({ isMuted: true, mutedUntil: '2026-12-05T17:47:00Z', muteReason: 'Crane lift' })
+    const ctxMuted = { ...ctx, cameras: [muted] }
+    const longer = { ...muted, mutedUntil: '2026-12-05T19:47:00Z' }
+    expect(toToast('CamerasChanged', { action: 'updated', cameraId: 3, camera: longer }, ctxMuted).show)
+      .toMatchObject({ key: 'mute:3', tone: 'warning', title: 'PPE pause changed' })
+    const otherReason = { ...muted, muteReason: 'Hot work permit' }
+    expect(toToast('CamerasChanged', { action: 'updated', cameraId: 3, camera: otherReason }, ctxMuted).show?.message).toContain('Hot work permit')
+    // The same instant written differently, or a rename while muted: nothing new about the pause.
+    const sameEnd = { ...muted, mutedUntil: '2026-12-05T17:47:00.000Z', name: 'Gate cam' }
+    expect(toToast('CamerasChanged', { action: 'updated', cameraId: 3, camera: sameEnd }, ctxMuted)).toEqual({})
+  })
+
   it('stays quiet for other camera edits and alert updates', () => {
     expect(toToast('CamerasChanged', { action: 'updated', cameraId: 3, camera: camera({ name: 'Gate cam' }) }, ctx)).toEqual({})
     expect(toToast('AlertUpdated', alert('Medium'), ctx)).toEqual({})
+  })
+})
+
+describe('startRealtimeToasts', () => {
+  it('compares a camera change with the one just before it, not with the last dashboard load', async () => {
+    vi.resetModules()
+    let emit: (event: RealtimeEvent, payload: unknown) => void = () => {}
+    vi.doMock('../../lib/realtime/realtime', () => ({
+      acquireRealtimeConnection: () => () => {},
+      subscribeToEvents: (listener: typeof emit) => {
+        emit = listener
+        return () => {}
+      },
+    }))
+    const shown: string[] = []
+    vi.doMock('../../components/ui/toast/toastStore', () => ({
+      pushToast: (toast: { title: string }) => shown.push(toast.title),
+      dismissToastByKey: () => {},
+    }))
+    const { startRealtimeToasts: start } = await import('./realtimeToasts')
+    const snapshot = [camera()] // the dashboard has not reloaded yet: still unmuted
+    const stop = start(() => ({ userId: 1, cameras: snapshot }))
+
+    emit('CamerasChanged', { action: 'updated', cameraId: 3, camera: camera({ isMuted: true, mutedUntil: '2026-12-05T17:47:00Z' }) })
+    emit('CamerasChanged', { action: 'updated', cameraId: 3, camera: camera() })
+
+    expect(shown).toEqual(['PPE alerts paused', 'PPE alerts resumed'])
+    stop()
+    vi.doUnmock('../../lib/realtime/realtime')
+    vi.doUnmock('../../components/ui/toast/toastStore')
   })
 })

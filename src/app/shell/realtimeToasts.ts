@@ -36,6 +36,10 @@ interface CamerasChangedPayload {
   camera: (DashboardCamera & { mutedUntil: string | null; muteReason: string | null }) | null
 }
 
+type CameraChange = Pick<DashboardCamera, 'name' | 'location' | 'isMuted' | 'mutedUntil' | 'muteReason'>
+const pick = ({ name, location, isMuted, mutedUntil, muteReason }: CameraChange): CameraChange =>
+  ({ name, location, isMuted, mutedUntil, muteReason })
+
 export interface ToastContext {
   /** The signed-in user: no toast for what they did themselves. */
   userId: number
@@ -53,6 +57,7 @@ export interface ToastDecision {
 const where = (cameraName: string, location: string) => (location ? `${cameraName} · ${location}` : cameraName)
 const incidentTitle = (type: IncidentPayload['type']) => (type === 'Other' ? 'Incident reported' : `${type} detected`)
 const incidentKey = (id: number) => `incident:${id}`
+const sameInstant = (a: string | null, b: string | null) => (a && b ? Date.parse(a) === Date.parse(b) : a === b)
 
 export function toToast(event: RealtimeEvent, payload: unknown, ctx: ToastContext): ToastDecision {
   switch (event) {
@@ -126,17 +131,15 @@ export function toToast(event: RealtimeEvent, payload: unknown, ctx: ToastContex
       }
       if (!change.camera || !before) return {}
 
-      if (change.camera.isMuted && !before.isMuted) {
-        const until = change.camera.mutedUntil ? ` until ${formatTime(change.camera.mutedUntil)}` : ''
-        return {
-          dismiss: [key],
-          show: {
-            key,
-            tone: 'warning',
-            title: 'PPE alerts paused',
-            message: `${change.camera.name}${until}${change.camera.muteReason ? ` · ${change.camera.muteReason}` : ''}. Fire, smoke and falls still alert.`,
-          },
-        }
+      const pause = change.camera
+      const pauseMessage = () =>
+        `${pause.name}${pause.mutedUntil ? ` until ${formatTime(pause.mutedUntil)}` : ''}${pause.muteReason ? ` · ${pause.muteReason}` : ''}. Fire, smoke and falls still alert.`
+      if (pause.isMuted && !before.isMuted) {
+        return { dismiss: [key], show: { key, tone: 'warning', title: 'PPE alerts paused', message: pauseMessage() } }
+      }
+      // Muting a camera that is already muted sets a new end time (or reason): everyone must see the new one.
+      if (pause.isMuted && before.isMuted && (!sameInstant(pause.mutedUntil, before.mutedUntil) || pause.muteReason !== before.muteReason)) {
+        return { dismiss: [key], show: { key, tone: 'warning', title: 'PPE pause changed', message: pauseMessage() } }
       }
       if (!change.camera.isMuted && before.isMuted) {
         return { dismiss: [key], show: { key, tone: 'success', title: 'PPE alerts resumed', message: change.camera.name, durationMs: 6_000 } }
@@ -158,8 +161,21 @@ export function startRealtimeToasts(ctx: () => ToastContext): () => void {
   const baseTitle = document.title
   let unseen = 0
 
+  // The cameras in ctx come from the last dashboard load, which runs a moment after each event.
+  // Changes seen here since then win, so two quick changes to one camera are compared correctly.
+  const latest = new Map<number, CameraChange>()
+  const current = (): ToastContext => {
+    const base = ctx()
+    return latest.size === 0 ? base : { ...base, cameras: base.cameras?.map(c => ({ ...c, ...latest.get(c.id) })) }
+  }
+
   const stop = subscribeToEvents((event, payload) => {
-    const decision = toToast(event, payload, ctx())
+    const decision = toToast(event, payload, current())
+    if (event === 'CamerasChanged') {
+      const { cameraId, camera } = payload as CamerasChangedPayload
+      if (camera) latest.set(cameraId, pick(camera))
+      else latest.delete(cameraId)
+    }
     for (const key of decision.dismiss ?? []) dismissToastByKey(key)
     if (!decision.show) return
     pushToast(decision.show)

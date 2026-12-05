@@ -120,7 +120,7 @@ Every page shows a toast (top right) for what arrives over SignalR:
 | New alert | By level (smoke = red); a burst from one camera becomes one toast with a counter (×3) |
 | Incident acknowledged / closed by a colleague | Who is handling it (not shown to the person who did it) |
 | Camera offline / back online | With the camera's name |
-| PPE alerts paused / resumed | Until when and why |
+| PPE alerts paused / pause changed / resumed | Until when and why (muting an already muted camera shows its new end time) |
 
 Hovering or focusing a toast keeps it. With the tab in the background the title counts what arrived:
 "(2) Petro Vision 360". Rules: `src/app/shell/realtimeToasts.ts` (unit tested).
