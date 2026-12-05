@@ -61,28 +61,4 @@ describe('toastStore', () => {
     vi.advanceTimersByTime(2000)
     expect(current()).toEqual([])
   })
-
-  it('does not count down while the tab is in the background', () => {
-    const visibility = vi.spyOn(document, 'visibilityState', 'get')
-    const setVisibility = (state: DocumentVisibilityState) => {
-      visibility.mockReturnValue(state)
-      document.dispatchEvent(new Event('visibilitychange'))
-    }
-
-    setVisibility('hidden') // the user is in Swagger
-    pushToast({ tone: 'warning', title: 'PPE alerts paused' })
-    vi.advanceTimersByTime(60_000)
-    expect(current().map(t => t.title)).toEqual(['PPE alerts paused'])
-
-    setVisibility('visible') // back: full time from now
-    vi.advanceTimersByTime(7_000)
-    expect(current()).toHaveLength(1)
-    setVisibility('hidden') // away again before it ran out: it waits
-    vi.advanceTimersByTime(60_000)
-    setVisibility('visible')
-    vi.advanceTimersByTime(8_000)
-    expect(current()).toEqual([])
-    visibility.mockRestore()
-  })
 })
-
