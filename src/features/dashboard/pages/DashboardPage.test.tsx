@@ -236,6 +236,58 @@ describe('Dashboard (manager)', () => {
   })
 })
 
+describe('Notifications', () => {
+  const push = (event: string, payload: unknown) => {
+    for (const listener of realtime.listeners) listener(event, payload)
+  }
+
+  it('shows a toast for a new alert and merges a burst from the same camera', async () => {
+    signIn()
+    mockApi({ 'GET /api/Dashboard': () => jsonResponse(200, dashboard()) })
+    renderApp()
+    await screen.findByText('5 Low · 2 Medium')
+
+    const alert = { id: 41, type: 'PPE', level: 'Medium', cameraId: 2, cameraName: 'Cam 2', location: 'Zone A' }
+    push('AlertCreated', alert)
+    push('AlertCreated', { ...alert, id: 42 })
+
+    const toast = await screen.findByRole('status', { name: 'PPE missing' })
+    expect(toast).toHaveTextContent('Cam 2 · Zone A')
+    expect(within(toast).getByLabelText('2 times')).toBeInTheDocument()
+    expect(within(toast).getByRole('link', { name: 'View' })).toHaveAttribute('href', '/alerts/42')
+  })
+
+  it('keeps an incident on screen until it is dismissed or someone takes it', async () => {
+    signIn()
+    mockApi({ 'GET /api/Dashboard': () => jsonResponse(200, dashboard()) })
+    const user = renderApp()
+    await screen.findByText('5 Low · 2 Medium')
+
+    const incident = { id: 8, type: 'Fire', status: 'Active', cameraName: 'Cam 5', location: 'Zone C', handlerId: null, handler: null }
+    push('IncidentCreated', incident)
+    expect(await screen.findByRole('alert', { name: 'Fire detected' })).toBeInTheDocument()
+
+    push('IncidentUpdated', { ...incident, status: 'Acknowledged', handlerId: 9, handler: 'Mona K.' })
+    await waitFor(() => expect(screen.queryByRole('alert', { name: 'Fire detected' })).not.toBeInTheDocument())
+    const taken = screen.getByRole('status', { name: 'Incident acknowledged' })
+    expect(taken).toHaveTextContent('Mona K. is handling the fire at Cam 5.')
+
+    await user.click(within(taken).getByRole('button', { name: /dismiss/i }))
+    expect(screen.queryByRole('status', { name: 'Incident acknowledged' })).not.toBeInTheDocument()
+  })
+
+  it('names a camera that goes offline', async () => {
+    signIn()
+    mockApi({ 'GET /api/Dashboard': () => jsonResponse(200, dashboard()) })
+    renderApp()
+    await screen.findByText('5 Low · 2 Medium')
+
+    push('CameraStatusChanged', { cameraId: 2, health: 'Offline', lastSeenAt: null })
+
+    expect(await screen.findByRole('status', { name: 'Camera offline' })).toHaveTextContent('Cam 2 stopped reporting.')
+  })
+})
+
 describe('Dashboard (agent)', () => {
   it('has no management section and no attention panel', async () => {
     signIn({ role: 'Agent', fullName: 'Ahmed S.' })

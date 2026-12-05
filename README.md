@@ -110,6 +110,21 @@ An incident nobody acknowledged shows a red banner on every page, with **Acknowl
 dashboard reloads (one request per burst). If the connection drops it reconnects by itself and the page polls every
 30 s meanwhile; the header shows Live / Reconnecting.
 
+## Notifications
+
+Every page shows a toast (top right) for what arrives over SignalR:
+
+| Event | Toast |
+|---|---|
+| New incident (fall, fire) | Red, stays until closed or until someone acknowledges it |
+| New alert | By level (smoke = red); a burst from one camera becomes one toast with a counter (×3) |
+| Incident acknowledged / closed by a colleague | Who is handling it (not shown to the person who did it) |
+| Camera offline / back online | With the camera's name |
+| PPE alerts paused / resumed | Until when and why |
+
+Hovering or focusing a toast keeps it. With the tab in the background the title counts what arrived:
+"(2) Petro Vision 360". Rules: `src/app/shell/realtimeToasts.ts` (unit tested).
+
 ## Differences from the Figma design
 
 The design was adapted to what the API supports:

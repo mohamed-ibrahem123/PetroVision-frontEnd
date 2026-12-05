@@ -2,11 +2,14 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Navigate, Outlet, useNavigate } from 'react-router'
 import logo from '../../assets/brand/logo.png'
 import { MenuIcon, SignOutIcon, XIcon } from '../../components/ui/icons'
+import { Toaster } from '../../components/ui/toast/Toaster'
+import { clearToasts } from '../../components/ui/toast/toastStore'
 import { IncidentBanner } from '../../features/dashboard/components/IncidentBanner'
-import { startDashboardUpdates, useDashboard } from '../../features/dashboard/dashboardStore'
+import { getDashboardSnapshot, startDashboardUpdates, useDashboard } from '../../features/dashboard/dashboardStore'
 import { clearSession, getSession, onSessionExpired } from '../../lib/auth/session'
 import styles from './AppShell.module.css'
 import { navigationFor, ROLE_TITLE, type BadgeKey } from './navigation'
+import { startRealtimeToasts } from './realtimeToasts'
 
 const initials = (name: string) =>
   name
@@ -31,6 +34,17 @@ export function AppShell() {
 
   // Managers and agents: the department dashboard feeds the badges and the incident banner on every page.
   useEffect(() => (isStaff ? startDashboardUpdates() : undefined), [isStaff])
+
+  // Everyone: a notification for each new alert, incident, camera change... on any page.
+  const userId = user?.id
+  useEffect(() => {
+    if (userId === undefined) return
+    const stop = startRealtimeToasts(() => ({ userId, cameras: getDashboardSnapshot()?.cameras }))
+    return () => {
+      stop()
+      clearToasts() // the next user must not see them
+    }
+  }, [userId])
 
   if (!user) return <Navigate to="/sign-in" replace />
 
@@ -126,6 +140,7 @@ export function AppShell() {
       <main className={styles.main} id="main">
         <Outlet />
       </main>
+      <Toaster />
     </div>
   )
 }

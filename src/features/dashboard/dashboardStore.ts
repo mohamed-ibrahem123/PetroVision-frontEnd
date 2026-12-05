@@ -100,4 +100,7 @@ const subscribe = (listener: () => void) => {
 
 export const useDashboard = () => useSyncExternalStore(subscribe, () => state)
 
+/** The current data, outside React (e.g. camera names for notifications). */
+export const getDashboardSnapshot = () => state.data
+
 export const useRealtimeStatus = () => useSyncExternalStore(subscribeToStatus, getRealtimeStatus)
