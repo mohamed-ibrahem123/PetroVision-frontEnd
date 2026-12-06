@@ -22,6 +22,14 @@ describe('toToast', () => {
     expect(toToast('AlertCreated', alert('High', 'Smoke'), ctx).show).toMatchObject({ tone: 'danger', title: 'Smoke detected', durationMs: 15000 })
   })
 
+  it('dismisses the reviewed Smoke toast and gives a fresh detection its own notification', () => {
+    const first = alert('High', 'Smoke')
+    expect(toToast('AlertCreated', first, ctx).show?.key).toBe('smoke-alert:40')
+    expect(toToast('AlertUpdated', { ...first, status: 'Acknowledged' }, ctx).dismiss).toEqual(['smoke-alert:40'])
+    expect(toToast('AlertCreated', { ...first, id: 41 }, ctx).show)
+      .toMatchObject({ key: 'smoke-alert:41', href: '/alerts/41' })
+  })
+
   it('keeps a new incident until it is closed', () => {
     expect(toToast('IncidentCreated', incident('Active'), ctx).show).toMatchObject({
       key: 'incident:7', tone: 'danger', title: 'Fall detected', href: '/incidents/7', durationMs: null,
