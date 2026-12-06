@@ -8,6 +8,8 @@ import { AddCameraPage } from '../features/configuration/pages/AddCameraPage'
 import { CameraSettingsPage } from '../features/configuration/pages/CameraSettingsPage'
 import { ConfigurationPage } from '../features/configuration/pages/ConfigurationPage'
 import { HomePage } from '../features/dashboard/pages/HomePage'
+import { LiveCameraPage } from '../features/live/pages/LiveCameraPage'
+import { LiveMonitoringPage } from '../features/live/pages/LiveMonitoringPage'
 import { NotFoundPage } from './NotFoundPage'
 import { PlaceholderPage } from './PlaceholderPage'
 import { RequireAuth } from './RequireAuth'
@@ -15,7 +17,6 @@ import { AppShell } from './shell/AppShell'
 
 // Screens from the design that are not built yet. The sidebar and the dashboard already link to them.
 const PLANNED: [path: string, title: string][] = [
-  ['live-monitoring/*', 'Live monitoring'],
   ['floor-plan', 'Floor plan'],
   ['alerts/*', 'Alerts'],
   ['incidents/*', 'Incidents'],
@@ -37,6 +38,8 @@ export const routes: RouteObject[] = [
     ),
     children: [
       { index: true, element: <HomePage /> },
+      { path: 'live-monitoring', element: <LiveMonitoringPage /> },
+      { path: 'live-monitoring/:id', element: <LiveCameraPage /> },
       { path: 'configuration', element: <ConfigurationPage /> },
       { path: 'configuration/cameras/new', element: <AddCameraPage /> },
       { path: 'configuration/cameras/:id', element: <CameraSettingsPage /> },
