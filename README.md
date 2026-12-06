@@ -131,6 +131,19 @@ Every page shows a toast (top right) for what arrives over SignalR:
 Hovering or focusing a toast keeps it. With the tab in the background the title counts what arrived:
 "(2) Petro Vision 360". Rules: `src/app/shell/realtimeToasts.ts` (unit tested).
 
+## Live monitoring
+
+| Screen | What it does |
+|---|---|
+| `/live-monitoring` | The department's cameras, 9 per page, with a picture every 2 s and what needs attention (incident, warning, offline). Filters with counts, search; page, filter and search are in the address. |
+| `/live-monitoring/:id` | The camera's annotated live video, its open incident (Acknowledge), the status of each model and its latest events. |
+
+Kept light on purpose: the API pages, filters and counts in the database; a picture is fetched from the AI engine
+at most once per camera per second whatever the number of viewers; a tile asks for pictures only while it is on
+screen and the tab is in front; the live video stops while the tab is in the background; the page reloads on
+SignalR events (a burst is one reload) instead of polling. Pictures and video carry a 10-minute media token, never
+the session token.
+
 ## Configuration
 
 For managers, and for agents with **Manage cameras** or **Edit model settings** (the same rules as the API).
