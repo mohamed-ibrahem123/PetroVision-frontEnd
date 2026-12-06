@@ -1,15 +1,19 @@
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Alert } from '../../components/ui/Alert'
+import { Button } from '../../components/ui/Button'
 import { getSession } from '../../lib/auth/session'
 import { formatDayTime, plural } from '../../lib/format'
 import { Pagination } from '../live/components/Pagination'
 import { useResource } from '../team/useResource'
 import { incidentApi, statuses, types } from './incidentApi'
 import { StatusBadge } from './StatusBadge'
+import { CreateIncident } from './CreateIncident'
 import styles from './Incidents.module.css'
 
 export function IncidentList() {
   const [params, setParams] = useSearchParams()
+  const [creating, setCreating] = useState(false)
   const user = getSession()!.user
   const status = statuses.find(value => value === params.get('status'))
   const type = types.find(value => value === params.get('type'))
@@ -29,7 +33,9 @@ export function IncidentList() {
     <div className={styles.page}>
       <header className={styles.header}>
         <div><h1>Incidents</h1><p>{user.role === 'Owner' ? 'All departments' : user.departmentName} · Safety incident register</p></div>
+        {user.role !== 'Owner' && <Button onClick={() => setCreating(true)}>Create incident</Button>}
       </header>
+      {creating && user.role !== 'Owner' && <CreateIncident onCancel={() => setCreating(false)} />}
       <section className={styles.card} aria-label="Incident register">
         <div className={styles.toolbar}>
           <div className={styles.tabs} role="group" aria-label="Filter by status">
