@@ -152,7 +152,7 @@ export function OwnerDashboardPage() {
                     </span>
                   </span>
                   <span className={`${styles.chip} ${STATUS_CHIP[incident.status]}`}>{incident.status}</span>
-                  <span />
+                  <Link className={styles.softButton} to={`/incidents/${incident.id}`} aria-label={`Open incident #${incident.id}`}>View</Link>
                 </li>
               ))}
             </ol>

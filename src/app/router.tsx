@@ -8,6 +8,8 @@ import { AddCameraPage } from '../features/configuration/pages/AddCameraPage'
 import { CameraSettingsPage } from '../features/configuration/pages/CameraSettingsPage'
 import { ConfigurationPage } from '../features/configuration/pages/ConfigurationPage'
 import { HomePage } from '../features/dashboard/pages/HomePage'
+import { IncidentDetail } from '../features/incidents/IncidentDetail'
+import { IncidentList } from '../features/incidents/IncidentList'
 import { LiveCameraPage } from '../features/live/pages/LiveCameraPage'
 import { LiveMonitoringPage } from '../features/live/pages/LiveMonitoringPage'
 import { AgentProfilePage } from '../features/team/pages/AgentProfilePage'
@@ -27,7 +29,6 @@ import { AppShell } from './shell/AppShell'
 const PLANNED: [path: string, title: string][] = [
   ['floor-plan', 'Floor plan'],
   ['alerts/*', 'Alerts'],
-  ['incidents/*', 'Incidents'],
   ['notes', 'Notes'],
   ['activity', 'Activity'],
   ['team-log', 'Team log'],
@@ -45,6 +46,8 @@ export const routes: RouteObject[] = [
     ),
     children: [
       { index: true, element: <HomePage /> },
+      { path: 'incidents', element: <IncidentList /> },
+      { path: 'incidents/:id', element: <IncidentDetail /> },
       { path: 'live-monitoring', element: <LiveMonitoringPage /> },
       { path: 'live-monitoring/:id', element: <LiveCameraPage /> },
       { path: 'configuration', element: <ConfigurationPage /> },

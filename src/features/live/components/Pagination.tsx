@@ -1,6 +1,7 @@
 import styles from '../Live.module.css'
 
 interface PaginationProps {
+  label?: string
   page: number
   totalPages: number
   totalItems: number
@@ -9,14 +10,14 @@ interface PaginationProps {
 }
 
 /** "Showing 10–12 of 12" with previous / next and the page numbers around the current one. */
-export function Pagination({ page, totalPages, totalItems, pageSize, onPage }: PaginationProps) {
+export function Pagination({ page, totalPages, totalItems, pageSize, onPage, label = 'Camera pages' }: PaginationProps) {
   if (totalPages <= 1) return null
   const first = (page - 1) * pageSize + 1
   const last = Math.min(page * pageSize, totalItems)
   const pages = Array.from({ length: totalPages }, (_, i) => i + 1).filter(p => p === 1 || p === totalPages || Math.abs(p - page) <= 1)
 
   return (
-    <nav className={styles.pagination} aria-label="Camera pages">
+    <nav className={styles.pagination} aria-label={label}>
       <span className={styles.paginationText}>
         Showing {first}–{last} of {totalItems}
       </span>
