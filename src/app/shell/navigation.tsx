@@ -25,7 +25,10 @@ const can = (user: User, ...permissions: string[]) => user.role === 'Manager' ||
 export function navigationFor(user: User): NavSection[] {
   if (user.role === 'Owner') {
     return [
-      { items: [{ to: '/', label: 'Dashboard', icon: <GridIcon /> }] },
+      { items: [
+        { to: '/', label: 'Dashboard', icon: <GridIcon /> },
+        { to: '/incidents', label: 'Incidents', icon: <TriangleAlertIcon /> },
+      ] },
       {
         title: 'Management',
         items: [
