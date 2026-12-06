@@ -1,4 +1,7 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
+import { AlertsPage } from '../features/alerts/AlertsPage'
+import { AlertDetailPage } from '../features/alerts/AlertDetailPage'
+import { AlertsAccess } from '../features/alerts/AlertsAccess'
 import { ForgotPasswordPage } from '../features/auth/pages/ForgotPasswordPage'
 import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage'
 import { SignInPage } from '../features/auth/pages/SignInPage'
@@ -28,7 +31,6 @@ import { AppShell } from './shell/AppShell'
 // Screens from the design that are not built yet. The sidebar and the dashboard already link to them.
 const PLANNED: [path: string, title: string][] = [
   ['floor-plan', 'Floor plan'],
-  ['alerts/*', 'Alerts'],
   ['notes', 'Notes'],
   ['activity', 'Activity'],
   ['team-log', 'Team log'],
@@ -46,6 +48,8 @@ export const routes: RouteObject[] = [
     ),
     children: [
       { index: true, element: <HomePage /> },
+      { path: 'alerts', element: <AlertsAccess><AlertsPage /></AlertsAccess> },
+      { path: 'alerts/:id', element: <AlertsAccess><AlertDetailPage /></AlertsAccess> },
       { path: 'incidents', element: <IncidentList /> },
       { path: 'incidents/:id', element: <IncidentDetail /> },
       { path: 'live-monitoring', element: <LiveMonitoringPage /> },
