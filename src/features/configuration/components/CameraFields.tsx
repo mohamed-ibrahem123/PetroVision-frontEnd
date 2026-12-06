@@ -72,7 +72,7 @@ export function CameraFields({ idPrefix, register, control, trigger, errors, dis
         spellCheck={false}
         inputMode="url"
         disabled={disabled}
-        hint="The AI engine's annotated video for this camera, shown in Live monitoring. Leave empty if it has none."
+        hint="Leave empty: Live monitoring shows the AI engine's annotated video of this camera. Fill it only to show another source."
         error={errors.liveStreamUrl?.message}
         {...register('liveStreamUrl')}
       />
