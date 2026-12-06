@@ -1,4 +1,5 @@
 import { authorizedRequest } from '../../../lib/api/authorized'
+import { incidentApi } from '../../incidents/incidentApi'
 import type { CameraOverview, LivePage, LiveQuery } from './types'
 
 // PetroVision.API/Controllers/CamerasController.cs (live, overview, snapshot, live view).
@@ -9,7 +10,7 @@ export const liveApi = {
     return authorizedRequest<LivePage>(`/api/Cameras/live?${query}`, { signal })
   },
   overview: (id: number, signal?: AbortSignal) => authorizedRequest<CameraOverview>(`/api/Cameras/${id}/overview`, { signal }),
-  acknowledgeIncident: (id: number) => authorizedRequest<unknown>(`/api/Incidents/${id}/acknowledge`, { method: 'POST' }),
+  acknowledgeIncident: incidentApi.acknowledge,
   snapshotPath: (id: number) => `/api/Cameras/${id}/snapshot`,
   livePath: (id: number) => `/api/Cameras/${id}/live`,
 }
