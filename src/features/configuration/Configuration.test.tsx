@@ -155,7 +155,8 @@ describe('Configuration: adding a camera', () => {
       location: 'Tank area',
       streamUrl: 'rtsp://10.0.0.9:554/stream10',
       liveStreamUrl: null,
-      models: [model('Fire'), model('Smoke')],
+      // fire and smoke start at 45 %, where that model is most accurate
+      models: [model('Fire', { confidenceThreshold: 0.45 }), model('Smoke', { confidenceThreshold: 0.45 })],
     })
   })
 
@@ -205,8 +206,8 @@ describe('Configuration: one camera', () => {
     expect(calls.find(c => c.route === 'PUT /api/Cameras/1/models')?.body).toEqual([
       model('PPE', { confidenceThreshold: 0.85 }),
       model('Fall', { isEnabled: false }),
-      model('Fire'),
-      model('Smoke', { isEnabled: false }),
+      model('Fire', { confidenceThreshold: 0.45 }),
+      model('Smoke', { isEnabled: false, confidenceThreshold: 0.45 }),
     ])
     expect(save).toBeDisabled()
   })

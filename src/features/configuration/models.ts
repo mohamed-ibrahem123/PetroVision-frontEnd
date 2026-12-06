@@ -25,10 +25,17 @@ export const MODEL_LIMITS = {
   evidenceRetentionDays: { min: 1, max: 365 },
 } as const
 
+/**
+ * Starting "Alert from" per model. Fire and smoke: 45 %, where the fire/smoke model's F1 peaks on its
+ * validation set (0.94 at 0.46; at 70 % it misses many real flames). The AI engine only counts boxes at or
+ * above this value, so it is the camera's real sensitivity. Others: the API's default (CameraModelDto).
+ */
+const DEFAULT_CONFIDENCE: Partial<Record<DetectionType, number>> = { Fire: 0.45, Smoke: 0.45 }
+
 export const defaultModel = (type: DetectionType, isEnabled = true): CameraModel => ({
   type,
   isEnabled,
-  confidenceThreshold: 0.7,
+  confidenceThreshold: DEFAULT_CONFIDENCE[type] ?? 0.7,
   cooldownMinutes: 2,
   evidenceRetentionDays: 30,
 })
