@@ -12,6 +12,8 @@ export const REALTIME_EVENTS = [
   'IncidentUpdated',
   'CameraStatusChanged',
   'CamerasChanged',
+  /** A sign-up or camera request was sent or decided: { kind: 'signup' | 'camera' }. */
+  'TeamRequestsChanged',
 ] as const
 export type RealtimeEvent = (typeof REALTIME_EVENTS)[number]
 

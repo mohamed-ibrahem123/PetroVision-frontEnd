@@ -14,5 +14,16 @@ export function formatTime(iso: string | Date, now = new Date()): string {
   return date.toDateString() === now.toDateString() ? clock.format(date) : dayAndClock.format(date)
 }
 
+/** "Today 21:30", "Yesterday 16:12", "3 Dec, 22:48": when a request was sent. */
+export function formatDayTime(iso: string | Date, now = new Date()): string {
+  const date = typeof iso === 'string' ? new Date(iso) : iso
+  if (Number.isNaN(date.getTime())) return '—'
+  const yesterday = new Date(now)
+  yesterday.setDate(now.getDate() - 1)
+  if (date.toDateString() === now.toDateString()) return `Today ${clock.format(date)}`
+  if (date.toDateString() === yesterday.toDateString()) return `Yesterday ${clock.format(date)}`
+  return dayAndClock.format(date)
+}
+
 /** "1 camera", "3 cameras". */
 export const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`
