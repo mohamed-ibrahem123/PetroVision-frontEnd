@@ -144,6 +144,17 @@ screen and the tab is in front; the live video stops while the tab is in the bac
 SignalR events (a burst is one reload) instead of polling. Pictures and video carry a 10-minute media token, never
 the session token.
 
+## Alerts
+
+Managers and agents can review department alerts at `/alerts`. Filters for date, detection type, camera,
+status and severity are preserved in the URL. The server paginates the results and SignalR refreshes them.
+The sidebar count tracks New alerts.
+
+Alert details show the detection, its snapshot when available and the recorded handler. Staff can acknowledge a
+new alert, dismiss it with a reason, or escalate it and open the linked incident.
+
+Deploy the matching API with `GET /api/Alerts/page` and the `ProtectAlertWorkflow` migration before this frontend.
+
 ## Incidents
 
 Open **Incidents** in the sidebar, or follow an incident from the dashboard, live monitoring or a notification.
@@ -210,4 +221,4 @@ The design was adapted to what the API supports:
 - **Management Team.** Not built yet because the API does not support them: **Invite Agent** (invite links),
   **Request transfer** (moving an agent to another department, with the owner's approval) and the sign-up
   **Proof of role** file. Emails are shown in full: the manager needs them to reach the person.
-- **Pages not built yet**, including Alerts and Floor plan, open a placeholder.
+- **Pages not built yet**, including Floor plan, open a placeholder.
