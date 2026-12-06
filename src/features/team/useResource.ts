@@ -8,7 +8,7 @@ import { acquireRealtimeConnection, getRealtimeStatus, subscribeToEvents, subscr
 const RELOAD_DEBOUNCE_MS = 400
 
 export type RequestKind = 'signup' | 'camera'
-type ReloadKind = RequestKind | 'incident'
+type ReloadKind = RequestKind | 'incident' | 'alert'
 
 type State<T> = { key: string } & ({ status: 'loading' } | { status: 'error'; error: string } | { status: 'ready'; data: T; error?: string })
 
@@ -61,13 +61,14 @@ export function useResource<T>(key: string, load: (signal: AbortSignal) => Promi
     const release = acquireRealtimeConnection()
     const stopEvents = subscribeToEvents((event, payload) => {
       if ((event === 'IncidentCreated' || event === 'IncidentUpdated') && reloadOnRef.current.includes('incident')) reload()
+      if ((event === 'AlertCreated' || event === 'AlertUpdated') && reloadOnRef.current.includes('alert')) reload()
       const kind = (payload as { kind?: RequestKind } | null)?.kind
       if (event === 'TeamRequestsChanged' && kind && reloadOnRef.current.includes(kind)) reload()
     })
     const stopStatus = subscribeToStatus(status => {
       if (status === 'live') reload() // back after a drop: changes may have been missed
     })
-    const offlinePoll = reloadOnRef.current.includes('incident') ? setInterval(() => {
+    const offlinePoll = reloadOnRef.current.some(kind => kind === 'incident' || kind === 'alert') ? setInterval(() => {
       if (getRealtimeStatus() !== 'live' && document.visibilityState === 'visible') reload()
     }, 30_000) : undefined
     return () => {
