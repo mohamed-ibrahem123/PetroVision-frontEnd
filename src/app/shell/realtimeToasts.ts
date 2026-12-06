@@ -23,6 +23,8 @@ interface IncidentPayload {
   location: string
   handlerId: number | null
   handler: string | null
+  changedById?: number
+  change?: 'IncidentAcknowledged' | 'IncidentReassigned' | 'IncidentClosed'
 }
 
 interface CameraStatusPayload {
@@ -83,7 +85,7 @@ export function toToast(event: RealtimeEvent, payload: unknown, ctx: ToastContex
           key: incidentKey(incident.id),
           tone: 'danger',
           title: incidentTitle(incident.type),
-          message: `${where(incident.cameraName, incident.location)}. Open it and acknowledge.`,
+          message: where(incident.cameraName, incident.location),
           href: `/incidents/${incident.id}`,
           durationMs: null, // an incident does not disappear on its own
         },
@@ -94,15 +96,15 @@ export function toToast(event: RealtimeEvent, payload: unknown, ctx: ToastContex
       const incident = payload as IncidentPayload
       if (incident.status === 'Active') return {}
       const dismiss = [incidentKey(incident.id)]
-      if (incident.handlerId === ctx.userId) return { dismiss } // their own action
+      if (incident.changedById === ctx.userId) return { dismiss }
       const who = incident.handler ?? 'A colleague'
       const what = `the ${incident.type === 'Other' ? 'incident' : incident.type.toLowerCase()} at ${incident.cameraName}`
       return {
         dismiss,
         show:
           incident.status === 'Acknowledged'
-            ? { key: `incident-update:${incident.id}`, tone: 'info', title: 'Incident acknowledged', message: `${who} is handling ${what}.`, href: `/incidents/${incident.id}` }
-            : { key: `incident-update:${incident.id}`, tone: 'success', title: 'Incident closed', message: `${who} closed ${what}.`, href: `/incidents/${incident.id}` },
+            ? { key: `incident-update:${incident.id}`, tone: 'info', title: incident.change === 'IncidentReassigned' ? 'Incident reassigned' : 'Incident acknowledged', message: `${who} is handling ${what}.`, href: `/incidents/${incident.id}` }
+            : { key: `incident-update:${incident.id}`, tone: 'success', title: 'Incident closed', message: `Incident #${incident.id} · ${incident.cameraName}`, href: `/incidents/${incident.id}` },
       }
     }
 

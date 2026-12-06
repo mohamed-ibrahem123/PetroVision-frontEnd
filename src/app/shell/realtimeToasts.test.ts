@@ -36,7 +36,14 @@ describe('toToast', () => {
   })
 
   it('says nothing to the person who acted, but still clears the toast', () => {
-    expect(toToast('IncidentUpdated', incident('Acknowledged', 1), ctx)).toEqual({ dismiss: ['incident:7'] })
+    expect(toToast('IncidentUpdated', { ...incident('Acknowledged', 1), changedById: 1 }, ctx)).toEqual({ dismiss: ['incident:7'] })
+  })
+
+  it('notifies the assigned operator when a colleague reassigns or closes their incident', () => {
+    const update = { ...incident('Acknowledged', 1), changedById: 9, change: 'IncidentReassigned' }
+    expect(toToast('IncidentUpdated', update, ctx).show?.title).toBe('Incident reassigned')
+    expect(toToast('IncidentUpdated', { ...update, status: 'Closed', change: 'IncidentClosed' }, ctx).show)
+      .toMatchObject({ title: 'Incident closed', message: 'Incident #7 · Cam 3' })
   })
 
   it('names the camera that went offline or came back', () => {
