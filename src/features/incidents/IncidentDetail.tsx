@@ -41,7 +41,9 @@ function Record({ id }: { id: number }) {
           <div><dt>Reported</dt><dd><time dateTime={incident.createdAt}>{formatDayTime(incident.createdAt)}</time></dd></div>
           <div><dt>Handler</dt><dd>{incident.handler ?? 'Unassigned'}</dd></div>
           {incident.confidence > 0 && <div><dt>Model confidence</dt><dd>{Math.round(incident.confidence * 100)}%</dd></div>}
-          {incident.sourceAlertId != null && <div><dt>Source alert</dt><dd>#{incident.sourceAlertId}</dd></div>}
+          {incident.sourceAlertId != null && <div><dt>Source alert</dt><dd>{getSession()?.user.role === 'Owner'
+            ? `#${incident.sourceAlertId}`
+            : <Link className={styles.link} to={`/alerts/${incident.sourceAlertId}`}>Alert #{incident.sourceAlertId}</Link>}</dd></div>}
           {incident.closedAt && <div><dt>Closed</dt><dd><time dateTime={incident.closedAt}>{formatDayTime(incident.closedAt)}</time></dd></div>}
         </dl>
         {incident.reportNote && <div className={styles.note}><h3>Report note</h3><p>{incident.reportNote}</p></div>}

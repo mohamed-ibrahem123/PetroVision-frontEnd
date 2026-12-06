@@ -14,7 +14,7 @@ export function Pagination({ page, totalPages, totalItems, pageSize, onPage, lab
   if (totalPages <= 1) return null
   const first = (page - 1) * pageSize + 1
   const last = Math.min(page * pageSize, totalItems)
-  const pages = Array.from({ length: totalPages }, (_, i) => i + 1).filter(p => p === 1 || p === totalPages || Math.abs(p - page) <= 1)
+  const pages = [...new Set([1, page - 1, page, page + 1, totalPages])].filter(p => p >= 1 && p <= totalPages)
 
   return (
     <nav className={styles.pagination} aria-label={label}>
