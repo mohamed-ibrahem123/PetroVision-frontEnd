@@ -124,7 +124,7 @@ Every page shows a toast (top right) for what arrives over SignalR:
 |---|---|
 | New incident (fall, fire) | Red, stays until closed or until someone acknowledges it |
 | New alert | By level (smoke = red); a burst from one camera becomes one toast with a counter (×3) |
-| Incident acknowledged / closed by a colleague | Who is handling it (not shown to the person who did it) |
+| Incident acknowledged, reassigned or closed | The new handler or closure notification. The operator who made the change is excluded. |
 | Camera offline / back online | With the camera's name |
 | PPE alerts paused / pause changed / resumed | Until when and why (muting an already muted camera shows its new end time) |
 
@@ -143,6 +143,18 @@ at most once per camera per second whatever the number of viewers; a tile asks f
 screen and the tab is in front; the live video stops while the tab is in the background; the page reloads on
 SignalR events (a burst is one reload) instead of polling. Pictures and video carry a 10-minute media token, never
 the session token.
+
+## Incidents
+
+Open **Incidents** in the sidebar, or follow an incident from the dashboard, live monitoring or a notification.
+The register filters by status and type, pages on the server and refreshes on SignalR events.
+Managers and agents see their department. Owners can follow incidents across departments in read-only mode.
+
+Staff can report a camera incident, acknowledge it and close it with a resolution note.
+Managers and agents with **Reassign incidents** can assign an open incident to an active colleague in the department.
+The detail page shows the original report, resolution and evidence when available.
+
+Deploy the matching API with `GET /api/Incidents/page` and the `PreserveIncidentReport` migration before this frontend.
 
 ## Configuration
 
@@ -198,4 +210,4 @@ The design was adapted to what the API supports:
 - **Management Team.** Not built yet because the API does not support them: **Invite Agent** (invite links),
   **Request transfer** (moving an agent to another department, with the owner's approval) and the sign-up
   **Proof of role** file. Emails are shown in full: the manager needs them to reach the person.
-- **Pages not built yet** (alerts, incidents...) open a placeholder, so every link already works.
+- **Pages not built yet**, including Alerts and Floor plan, open a placeholder.
