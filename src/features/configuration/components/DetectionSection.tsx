@@ -92,7 +92,7 @@ export function DetectionSection({ camera, canEdit, onSave }: DetectionSectionPr
                     />
                     <NumberSetting
                       id={field('cooldown')}
-                      label="Then quiet for"
+                      label={model.type === 'Smoke' ? 'After dismissal, quiet for' : 'Then quiet for'}
                       unit="minutes"
                       limits={MODEL_LIMITS.cooldownMinutes}
                       disabled={!canEdit}

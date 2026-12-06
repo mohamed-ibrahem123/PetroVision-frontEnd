@@ -52,7 +52,7 @@ export interface Dashboard {
 
 // ---- owner ----
 
-export type IncidentType = 'Fall' | 'Fire' | 'Other'
+export type IncidentType = 'Fall' | 'Fire' | 'Smoke' | 'Other'
 export type IncidentStatus = 'Active' | 'Acknowledged' | 'Closed'
 
 export interface OwnerDashboard {

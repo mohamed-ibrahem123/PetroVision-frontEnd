@@ -1,5 +1,5 @@
 import { dismissToastByKey, pushToast, type ToastInput } from '../../components/ui/toast/toastStore'
-import type { DashboardCamera } from '../../features/dashboard/api/types'
+import type { DashboardCamera, IncidentType } from '../../features/dashboard/api/types'
 import { formatTime } from '../../lib/format'
 import { acquireRealtimeConnection, subscribeToEvents, type RealtimeEvent } from '../../lib/realtime/realtime'
 
@@ -17,7 +17,7 @@ interface AlertPayload {
 
 interface IncidentPayload {
   id: number
-  type: 'Fall' | 'Fire' | 'Other'
+  type: IncidentType
   status: 'Active' | 'Acknowledged' | 'Closed'
   cameraName: string
   location: string
@@ -68,7 +68,7 @@ export function toToast(event: RealtimeEvent, payload: unknown, ctx: ToastContex
       return {
         show: {
           // A burst from one camera becomes one toast with a counter.
-          key: `alert:${alert.cameraId}:${alert.type}`,
+          key: alert.type === 'Smoke' ? `smoke-alert:${alert.id}` : `alert:${alert.cameraId}:${alert.type}`,
           tone: alert.level === 'High' ? 'danger' : alert.level === 'Medium' ? 'warning' : 'info',
           title: alert.type === 'PPE' ? 'PPE missing' : alert.type === 'Smoke' ? 'Smoke detected' : `${alert.type} alert`,
           message: where(alert.cameraName, alert.location),
@@ -76,6 +76,11 @@ export function toToast(event: RealtimeEvent, payload: unknown, ctx: ToastContex
           durationMs: alert.level === 'High' ? 15_000 : 8_000,
         },
       }
+    }
+
+    case 'AlertUpdated': {
+      const alert = payload as AlertPayload & { status: 'New' | 'Acknowledged' | 'Dismissed' }
+      return alert.type === 'Smoke' && alert.status !== 'New' ? { dismiss: [`smoke-alert:${alert.id}`] } : {}
     }
 
     case 'IncidentCreated': {

@@ -2,7 +2,7 @@ import { authorizedRequest } from '../../lib/api/authorized'
 import type { IncidentStatus, IncidentType } from '../dashboard/api/types'
 
 export const statuses: readonly IncidentStatus[] = ['Active', 'Acknowledged', 'Closed']
-export const types: readonly IncidentType[] = ['Fall', 'Fire', 'Other']
+export const types: readonly IncidentType[] = ['Fall', 'Fire', 'Smoke', 'Other']
 
 export interface Incident {
   id: number
