@@ -2,6 +2,11 @@
 const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 const dayAndClock = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 
+const clockSeconds = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
+
+/** "21:34:51": when a live picture was taken. */
+export const formatClock = (date: Date) => clockSeconds.format(date)
+
 /** "22:48" today, "3 Dec, 22:48" on another day. */
 export function formatTime(iso: string | Date, now = new Date()): string {
   const date = typeof iso === 'string' ? new Date(iso) : iso

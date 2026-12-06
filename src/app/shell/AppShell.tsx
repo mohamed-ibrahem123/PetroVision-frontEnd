@@ -4,6 +4,7 @@ import logo from '../../assets/brand/logo.png'
 import { MenuIcon, SignOutIcon, XIcon } from '../../components/ui/icons'
 import { Toaster } from '../../components/ui/toast/Toaster'
 import { clearToasts } from '../../components/ui/toast/toastStore'
+import { clearMediaToken } from '../../lib/media/mediaToken'
 import { IncidentBanner } from '../../features/dashboard/components/IncidentBanner'
 import { getDashboardSnapshot, startDashboardUpdates, useDashboard } from '../../features/dashboard/dashboardStore'
 import { clearSession, getSession, onSessionExpired } from '../../lib/auth/session'
@@ -43,6 +44,7 @@ export function AppShell() {
     return () => {
       stop()
       clearToasts() // the next user must not see them
+      clearMediaToken()
     }
   }, [userId])
 
