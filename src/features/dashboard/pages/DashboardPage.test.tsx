@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { routes } from '../../../app/router'
+import { formatTime } from '../../../lib/format'
 import { jsonResponse, mockApi } from '../../../test/mockApi'
 import { signIn } from '../../../test/session'
 import type { Dashboard, OwnerDashboard } from '../api/types'
@@ -112,12 +113,12 @@ describe('Dashboard (manager)', () => {
     renderApp()
 
     const health = await screen.findByRole('region', { name: 'Camera health' })
-    expect(within(health).getByText(/online · PPE paused until \d\d:\d\d/)).toBeInTheDocument()
+    expect(within(health).getByText(`online · PPE paused until ${formatTime(until)}`)).toBeInTheDocument()
     expect(within(health).getByText('Reason: Crane lift at zone A')).toBeInTheDocument()
 
     const attention = screen.getByRole('region', { name: 'Needs your attention' })
     expect(within(attention).getByText('Cam 2: PPE alerts paused')).toBeInTheDocument()
-    expect(within(attention).getByText(/Until \d\d:\d\d · Crane lift at zone A/)).toBeInTheDocument()
+    expect(within(attention).getByText(`Until ${formatTime(until)} · Crane lift at zone A`)).toBeInTheDocument()
     expect(screen.getByText(/PPE alerts are paused on 1 camera\./)).toBeInTheDocument()
   })
 
@@ -131,7 +132,7 @@ describe('Dashboard (manager)', () => {
     renderApp()
 
     const health = await screen.findByRole('region', { name: 'Camera health' })
-    expect(within(health).getByText(/offline · last seen \d\d:\d\d · PPE paused until \d\d:\d\d/)).toBeInTheDocument()
+    expect(within(health).getByText(`offline · last seen ${formatTime(minutesAgo(50))} · PPE paused until ${formatTime(until)}`)).toBeInTheDocument()
     expect(within(health).getByText('Reason: Testing mute')).toBeInTheDocument()
 
     const attention = screen.getByRole('region', { name: 'Needs your attention' })
