@@ -1,9 +1,11 @@
 import { Link, useLocation, useParams } from 'react-router'
 import { Alert } from '../../components/ui/Alert'
 import { ArrowLeftIcon } from '../../components/ui/icons'
+import { getSession } from '../../lib/auth/session'
 import { formatDayTime } from '../../lib/format'
 import { useResource } from '../team/useResource'
 import { Evidence } from './Evidence'
+import { IncidentActions } from './IncidentActions'
 import { incidentApi } from './incidentApi'
 import { StatusBadge } from './StatusBadge'
 import styles from './Incidents.module.css'
@@ -42,9 +44,14 @@ function Record({ id }: { id: number }) {
           {incident.sourceAlertId != null && <div><dt>Source alert</dt><dd>#{incident.sourceAlertId}</dd></div>}
           {incident.closedAt && <div><dt>Closed</dt><dd><time dateTime={incident.closedAt}>{formatDayTime(incident.closedAt)}</time></dd></div>}
         </dl>
-        {incident.note && <div className={styles.note}><h3>{incident.status === 'Closed' ? 'Resolution note' : 'Report note'}</h3><p>{incident.note}</p></div>}
+        {incident.reportNote && <div className={styles.note}><h3>Report note</h3><p>{incident.reportNote}</p></div>}
+        {incident.status === 'Closed' && incident.note && <div className={styles.note}><h3>Resolution note</h3><p>{incident.note}</p></div>}
       </section>
       <section className={styles.panel}><h2>Evidence</h2><div className={styles.evidence}><Evidence url={incident.evidenceUrl} /></div></section>
     </div>
+    <IncidentActions incident={incident} user={getSession()!.user} reload={result.reload} onSaved={record => {
+      result.replace(record)
+      result.reload()
+    }} />
   </>
 }

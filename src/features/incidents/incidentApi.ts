@@ -11,6 +11,7 @@ export interface Incident {
   confidence: number
   evidenceUrl: string | null
   note: string | null
+  reportNote: string | null
   sourceAlertId: number | null
   cameraId: number
   cameraName: string
