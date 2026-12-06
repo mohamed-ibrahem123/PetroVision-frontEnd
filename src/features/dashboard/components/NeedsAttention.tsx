@@ -18,7 +18,7 @@ export function NeedsAttention({ data }: { data: Dashboard }) {
       key: 'signups',
       title: 'Sign-up requests',
       text: `${attention.pendingSignups} waiting for approval`,
-      to: '/team',
+      to: '/team/sign-ups',
       action: 'Review',
     })
   }
@@ -28,7 +28,7 @@ export function NeedsAttention({ data }: { data: Dashboard }) {
       key: 'camera-requests',
       title: 'Camera requests',
       text: `${plural(attention.pendingCameraRequests, 'request')}${names ? ` from ${names}` : ''}`,
-      to: '/configuration',
+      to: '/team/camera-requests',
       action: 'Review',
     })
   }

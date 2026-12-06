@@ -1,4 +1,4 @@
-import { createBrowserRouter, type RouteObject } from 'react-router'
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { ForgotPasswordPage } from '../features/auth/pages/ForgotPasswordPage'
 import { ResetPasswordPage } from '../features/auth/pages/ResetPasswordPage'
 import { SignInPage } from '../features/auth/pages/SignInPage'
@@ -10,6 +10,14 @@ import { ConfigurationPage } from '../features/configuration/pages/Configuration
 import { HomePage } from '../features/dashboard/pages/HomePage'
 import { LiveCameraPage } from '../features/live/pages/LiveCameraPage'
 import { LiveMonitoringPage } from '../features/live/pages/LiveMonitoringPage'
+import { AgentProfilePage } from '../features/team/pages/AgentProfilePage'
+import { AgentsTab } from '../features/team/pages/AgentsTab'
+import { CameraRequestPage } from '../features/team/pages/CameraRequestPage'
+import { CameraRequestsTab } from '../features/team/pages/CameraRequestsTab'
+import { PermissionsTab } from '../features/team/pages/PermissionsTab'
+import { SignupRequestPage } from '../features/team/pages/SignupRequestPage'
+import { SignupRequestsTab } from '../features/team/pages/SignupRequestsTab'
+import { TeamGate, TeamLayout } from '../features/team/pages/TeamLayout'
 import { NotFoundPage } from './NotFoundPage'
 import { PlaceholderPage } from './PlaceholderPage'
 import { RequireAuth } from './RequireAuth'
@@ -22,7 +30,6 @@ const PLANNED: [path: string, title: string][] = [
   ['incidents/*', 'Incidents'],
   ['notes', 'Notes'],
   ['activity', 'Activity'],
-  ['team', 'Management team'],
   ['team-log', 'Team log'],
   ['analytics', 'Analytics'],
   ['settings', 'Settings'],
@@ -43,6 +50,24 @@ export const routes: RouteObject[] = [
       { path: 'configuration', element: <ConfigurationPage /> },
       { path: 'configuration/cameras/new', element: <AddCameraPage /> },
       { path: 'configuration/cameras/:id', element: <CameraSettingsPage /> },
+      {
+        path: 'team',
+        element: (
+          <TeamGate>
+            <TeamLayout />
+          </TeamGate>
+        ),
+        children: [
+          { index: true, element: <Navigate to="sign-ups" replace /> },
+          { path: 'sign-ups', element: <SignupRequestsTab /> },
+          { path: 'agents', element: <AgentsTab /> },
+          { path: 'camera-requests', element: <CameraRequestsTab /> },
+          { path: 'permissions', element: <PermissionsTab /> },
+        ],
+      },
+      { path: 'team/sign-ups/:userId', element: <TeamGate><SignupRequestPage /></TeamGate> },
+      { path: 'team/agents/:id', element: <TeamGate><AgentProfilePage /></TeamGate> },
+      { path: 'team/camera-requests/:id', element: <TeamGate><CameraRequestPage /></TeamGate> },
       ...PLANNED.map(([path, title]) => ({ path, element: <PlaceholderPage title={title} /> })),
     ],
   },

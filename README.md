@@ -165,6 +165,21 @@ snapshots 1–365 days. The AI engine reads the settings every 30 seconds.
 If someone else changes the camera while it is open, the page shows their change at once, keeps what you had
 not saved yet, and says so.
 
+## Management Team
+
+For the department manager. The tab counters (and the dashboard card) count Pending requests only and update
+live (`TeamRequestsChanged`), without polling.
+
+| Screen | What it does |
+|---|---|
+| `/team/sign-ups` → `/team/sign-ups/:userId` | Agent sign-up requests. Approve with the permissions you choose (all off, or the Senior template), or reject with a reason. Both email the person; a rejected person can send the request again, 3 requests in total. |
+| `/team/agents` → `/team/agents/:id` | Active and Expired agents, online now or when last active. The profile edits permissions (saved only on **Save changes**), shows the last 5 actions and the incidents handled, and ends service (the account becomes Expired and is signed out; it can be reactivated). |
+| `/team/camera-requests` → `/team/camera-requests/:id` | Agents' add / edit / remove camera requests by status. The review shows what changes (before and after), can test the stream, and approves or rejects with a reason. |
+| `/team/permissions` | Every active agent's permissions in one table. Select agents and apply the Senior template (floor plan, reassign, team logs, announcements), edit, then save every changed row at once (all or nothing). |
+
+Leaving a page with unsaved permission changes asks first. An agent whose permissions change is signed out
+and signs in again with the new ones; saving the same permissions changes nothing.
+
 ## Differences from the Figma design
 
 The design was adapted to what the API supports:
@@ -180,4 +195,7 @@ The design was adapted to what the API supports:
   The header has no Inbox yet. The owner dashboard has no design; it reuses the same cards and lists.
 - **Configuration.** The design has no screen for it; it follows the setup checklist's wording and the
   settings layout used across the app.
-- **Pages not built yet** (live monitoring, alerts, incidents...) open a placeholder, so every link already works.
+- **Management Team.** Not built yet because the API does not support them: **Invite Agent** (invite links),
+  **Request transfer** (moving an agent to another department, with the owner's approval) and the sign-up
+  **Proof of role** file. Emails are shown in full: the manager needs them to reach the person.
+- **Pages not built yet** (alerts, incidents...) open a placeholder, so every link already works.
