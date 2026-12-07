@@ -202,7 +202,7 @@ function OwnerAssignment({ role, departmentId, busy, onRole, onDepartment }: Ass
           onChange={event => onDepartment(event.target.value)} />
       </div>
       {list.status === 'error' && <Alert actionLabel="Try again" onAction={list.retry}>{list.message}</Alert>}
-      {list.status === 'ready' && list.departments.length === 0 && <p className={styles.note}><Link to={LIST}>Add a department</Link> before approving this request.</p>}
+      {list.status === 'ready' && list.departments.length === 0 && <p className={styles.note}><Link to="/team/departments">Add a department</Link> before approving this request.</p>}
     </section>
   )
 }

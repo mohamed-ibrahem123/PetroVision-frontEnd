@@ -211,6 +211,7 @@ live (`TeamRequestsChanged`), without polling.
 
 | Screen | What it does |
 |---|---|
+| `/team/departments`, `/team/managers` | Facility owner manages departments and manager assignments. Empty departments can be deleted. Manager deactivation preserves history. |
 | `/team/sign-ups` → `/team/sign-ups/:userId` | The owner receives unassigned requests and can approve them with a role and department, or send Safety Agent requests to the department manager. Managers can approve routed requests with chosen permissions or reject them with a reason. |
 | `/team/agents` → `/team/agents/:id` | Active and Expired agents, online now or when last active. The profile edits permissions (saved only on **Save changes**), shows the last 5 actions and the incidents handled, and ends service (the account becomes Expired and is signed out; it can be reactivated). |
 | `/team/camera-requests` → `/team/camera-requests/:id` | Agents' add / edit / remove camera requests by status. The review shows what changes (before and after), can test the stream, and approves or rejects with a reason. |

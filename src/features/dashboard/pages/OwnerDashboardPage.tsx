@@ -120,7 +120,7 @@ export function OwnerDashboardPage() {
           <p className={styles.statValue}>{data.pendingRequests}</p>
           <div className={styles.statFooter}>
             <span>{data.pendingRequests ? 'Pending review' : 'None waiting'}</span>
-            <Link className={styles.statLink} to="/team">
+            <Link className={styles.statLink} to="/team/sign-ups">
               Review
             </Link>
           </div>
