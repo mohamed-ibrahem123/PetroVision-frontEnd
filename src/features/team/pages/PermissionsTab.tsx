@@ -160,7 +160,7 @@ function Matrix({ agents, onSaved }: { agents: Agent[]; onSaved: (agents: Agent[
         </table>
         <p className={styles.footnote}>
           Permissions stay until you turn them off. An agent whose permissions change is signed out and signs in again to use them. The
-          Senior template turns on Floor plan, Reassign, Team Logs and Announce, and you can still edit it afterwards.
+          The Senior template enables incident reassignment, team logs and announcements.
         </p>
         {changed.length > 0 && (
           <UnsavedBar

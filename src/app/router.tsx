@@ -34,7 +34,6 @@ import { AppShell } from './shell/AppShell'
 
 // Screens from the design that are not built yet. The sidebar and the dashboard already link to them.
 const PLANNED: [path: string, title: string][] = [
-  ['floor-plan', 'Floor plan'],
   ['settings', 'Settings'],
 ]
 

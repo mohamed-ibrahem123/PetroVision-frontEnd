@@ -119,7 +119,7 @@ describe('Sign-up request review', () => {
 
     await waitFor(() => expect(router.state.location.pathname).toBe('/team/sign-ups'))
     expect(calls.find(c => c.route === 'POST /api/SignupRequests/21/approve')?.body).toEqual({
-      permissions: ['EditFloorPlan', 'ReassignIncidents', 'ViewTeamLogs', 'PostAnnouncements'],
+      permissions: ['ReassignIncidents', 'ViewTeamLogs', 'PostAnnouncements'],
     })
     expect(await screen.findByText('Request approved')).toBeInTheDocument()
   })
@@ -254,13 +254,13 @@ describe('Agent profile', () => {
     mockApi({ ...routesFor(), 'GET /api/Agents': () => jsonResponse(200, [agent()]) })
     const { user, router } = renderAt('/team/agents/3')
 
-    await user.click(await screen.findByRole('switch', { name: 'Edit floor plan' }))
+    await user.click(await screen.findByRole('switch', { name: 'Post announcements' }))
     await user.click(screen.getByRole('link', { name: 'Back' }))
 
     const dialog = await screen.findByRole('dialog', { name: 'Leave without saving?' })
     await user.click(within(dialog).getByRole('button', { name: 'Stay' }))
     expect(router.state.location.pathname).toBe('/team/agents/3')
-    expect(screen.getByRole('switch', { name: 'Edit floor plan' })).toBeChecked()
+    expect(screen.getByRole('switch', { name: 'Post announcements' })).toBeChecked()
   })
 
   it('ends the service after a confirmation', async () => {
@@ -290,7 +290,7 @@ describe('Agent profile', () => {
 describe('Permissions table', () => {
   it('applies the Senior template to the selected agents and saves only the changed rows', async () => {
     signIn()
-    const mona = agent({ id: 4, fullName: 'Mona K.', permissions: ['EditFloorPlan'] })
+    const mona = agent({ id: 4, fullName: 'Mona K.', permissions: ['ManageCameras'] })
     const { calls } = mockApi({
       ...DASHBOARD,
       'GET /api/Agents': () => jsonResponse(200, [agent(), mona]),
@@ -310,7 +310,7 @@ describe('Permissions table', () => {
 
     expect(await screen.findByText('Permissions saved')).toBeInTheDocument()
     expect(calls.find(c => c.route === 'PUT /api/Agents/permissions')?.body).toEqual({
-      agents: [{ agentId: 3, permissions: ['EditFloorPlan', 'ReassignIncidents', 'ViewTeamLogs', 'PostAnnouncements'] }],
+      agents: [{ agentId: 3, permissions: ['ReassignIncidents', 'ViewTeamLogs', 'PostAnnouncements'] }],
     })
     expect(screen.getByRole('checkbox', { name: 'Select Ahmed S.' })).not.toBeChecked()
   })
