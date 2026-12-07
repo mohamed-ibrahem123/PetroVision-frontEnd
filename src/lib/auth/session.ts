@@ -42,6 +42,18 @@ export function clearSession() {
   for (const store of stores()) store.removeItem(KEY)
 }
 
+export function updateSessionProfile(user: User) {
+  const session = getSession()
+  if (session?.user.id !== user.id) return
+
+  const store = localStorage.getItem(KEY) ? localStorage : sessionStorage
+  store.setItem(KEY, JSON.stringify({ ...session, user }))
+}
+
+export function renewSession(response: LoginResponse) {
+  saveSession(response, localStorage.getItem(KEY) !== null)
+}
+
 // ---- session expiry ----
 // The API answers 401 when the token expired or the account was changed (security stamp). Whoever is on screen
 // (the app shell) listens and sends the user to sign in.

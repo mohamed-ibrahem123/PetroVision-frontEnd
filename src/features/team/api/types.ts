@@ -4,7 +4,7 @@ import type { UserRole } from '../../auth/api/types'
 // Mirrors PetroVision.BLL/DTOs/Team, CameraRequests and Activity. Enums travel as strings.
 
 /** PetroVision.DAL/Enums/PermissionType.cs */
-export type Permission = 'ManageCameras' | 'EditFloorPlan' | 'EditModelSettings' | 'ReassignIncidents' | 'ViewTeamLogs' | 'PostAnnouncements'
+export type Permission = 'ManageCameras' | 'EditModelSettings' | 'ReassignIncidents' | 'ViewTeamLogs' | 'PostAnnouncements'
 
 export type AgentStatus = 'Active' | 'Expired'
 

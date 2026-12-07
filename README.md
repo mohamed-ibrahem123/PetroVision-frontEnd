@@ -216,7 +216,7 @@ live (`TeamRequestsChanged`), without polling.
 | `/team/sign-ups` → `/team/sign-ups/:userId` | Agent sign-up requests. Approve with the permissions you choose (all off, or the Senior template), or reject with a reason. Both email the person; a rejected person can send the request again, 3 requests in total. |
 | `/team/agents` → `/team/agents/:id` | Active and Expired agents, online now or when last active. The profile edits permissions (saved only on **Save changes**), shows the last 5 actions and the incidents handled, and ends service (the account becomes Expired and is signed out; it can be reactivated). |
 | `/team/camera-requests` → `/team/camera-requests/:id` | Agents' add / edit / remove camera requests by status. The review shows what changes (before and after), can test the stream, and approves or rejects with a reason. |
-| `/team/permissions` | Every active agent's permissions in one table. Select agents and apply the Senior template (floor plan, reassign, team logs, announcements), edit, then save every changed row at once (all or nothing). |
+| `/team/permissions` | Every active agent's permissions in one table. Select agents and apply the Senior template (reassignment, team logs, announcements), edit, then save every changed row at once (all or nothing). |
 
 Leaving a page with unsaved permission changes asks first. An agent whose permissions change is signed out
 and signs in again with the new ones; saving the same permissions changes nothing.
@@ -239,4 +239,3 @@ The design was adapted to what the API supports:
 - **Management Team.** Not built yet because the API does not support them: **Invite Agent** (invite links),
   **Request transfer** (moving an agent to another department, with the owner's approval) and the sign-up
   **Proof of role** file. Emails are shown in full: the manager needs them to reach the person.
-- **Pages not built yet**, including Floor plan, open a placeholder.

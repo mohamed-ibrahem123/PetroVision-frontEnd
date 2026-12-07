@@ -60,9 +60,6 @@ export const GridIcon = (p: IconProps) => (
 export const VideoIcon = (p: IconProps) => (
   <svg {...base(p)}><rect x="3" y="6" width="13" height="12" rx="2.5" /><path d="m16 10.5 5-3v9l-5-3" /></svg>
 )
-export const MapIcon = (p: IconProps) => (
-  <svg {...base(p)}><path d="M9 4.5 3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5l-6-2Z" /><path d="M9 4.5v13M15 6.5v13" /></svg>
-)
 export const BellIcon = (p: IconProps) => (
   <svg {...base(p)}><path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2h-15l1.5-2Z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></svg>
 )

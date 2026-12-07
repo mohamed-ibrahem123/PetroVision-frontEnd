@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import {
-  ActivityIcon, BellIcon, ChartIcon, ChatIcon, GearIcon, GridIcon, MapIcon, NoteIcon, SlidersIcon, TriangleAlertIcon, UsersIcon, VideoIcon,
+  ActivityIcon, BellIcon, ChartIcon, ChatIcon, GearIcon, GridIcon, NoteIcon, SlidersIcon, TriangleAlertIcon, UsersIcon, VideoIcon,
 } from '../../components/ui/icons'
 import type { User } from '../../features/auth/api/types'
 
@@ -53,7 +53,6 @@ export function navigationFor(user: User): NavSection[] {
       items: [
         { to: '/', label: 'Dashboard', icon: <GridIcon /> },
         { to: '/live-monitoring', label: 'Live monitoring', icon: <VideoIcon /> },
-        { to: '/floor-plan', label: 'Floor plan', icon: <MapIcon /> },
         { to: '/alerts', label: 'Alerts', icon: <BellIcon />, badge: 'alerts' },
         { to: '/incidents', label: 'Incidents', icon: <TriangleAlertIcon />, badge: 'incidents' },
         { to: '/notes', label: 'Notes', icon: <NoteIcon /> },
