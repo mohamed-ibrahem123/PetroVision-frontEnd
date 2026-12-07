@@ -155,6 +155,13 @@ new alert, dismiss it with a reason, or escalate it and open the linked incident
 
 Deploy the matching API with `GET /api/Alerts/page` and the `ProtectAlertWorkflow` migration before this frontend.
 
+## Safety analytics
+
+Managers see their department at `/analytics`. Owners can view the whole facility or select a department.
+Choose a period of 7, 30 or 90 calendar days in UTC. Inspect an interval in the interactive chart,
+switch between alerts and incidents, or export the selected window's daily counts to CSV.
+Dismissing an alert is an operator decision. The response metric uses the earliest recorded handling.
+
 ## Notes and team activity
 
 - **Notes** contains announcements, the department chat and shift handovers. Announcement publishing and pinning
