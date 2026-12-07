@@ -26,6 +26,8 @@ import { CameraRequestsTab } from '../features/team/pages/CameraRequestsTab'
 import { PermissionsTab } from '../features/team/pages/PermissionsTab'
 import { SignupRequestPage } from '../features/team/pages/SignupRequestPage'
 import { SignupRequestsTab } from '../features/team/pages/SignupRequestsTab'
+import { DepartmentsPage } from '../features/facility/DepartmentsPage'
+import { ManagersPage } from '../features/facility/ManagersPage'
 import { TeamGate, TeamLayout } from '../features/team/pages/TeamLayout'
 import { NotFoundPage } from './NotFoundPage'
 import { RequireAuth } from './RequireAuth'
@@ -70,6 +72,8 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, element: <Navigate to="sign-ups" replace /> },
           { path: 'sign-ups', element: <SignupRequestsTab /> },
+          { path: 'departments', element: <TeamGate ownerOnly><DepartmentsPage /></TeamGate> },
+          { path: 'managers', element: <TeamGate ownerOnly><ManagersPage /></TeamGate> },
           { path: 'agents', element: <TeamGate managerOnly><AgentsTab /></TeamGate> },
           { path: 'camera-requests', element: <TeamGate managerOnly><CameraRequestsTab /></TeamGate> },
           { path: 'permissions', element: <TeamGate managerOnly><PermissionsTab /></TeamGate> },
