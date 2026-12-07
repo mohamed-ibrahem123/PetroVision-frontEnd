@@ -169,7 +169,7 @@ describe('Live monitoring: one camera', () => {
 
     const status = screen.getByRole('region', { name: 'Status' })
     expect(within(status).getByText('Online · 12 fps')).toBeInTheDocument()
-    expect(within(status).getByText(/^Paused until \d\d:\d\d$/)).toBeInTheDocument()       // PPE
+    expect(within(status).getByText(/^Paused until (?:\d{1,2} \w{3}, )?\d\d:\d\d$/)).toBeInTheDocument()       // PPE
     expect(within(status).getByText('Running')).toBeInTheDocument()                          // Falls
     expect(within(status).getAllByText('Off')).toHaveLength(2)                                // Fire, Smoke
     expect(within(screen.getByRole('region', { name: 'Latest events' })).getByRole('link', { name: /Fall detected/ })).toHaveAttribute('href', '/incidents/7')
