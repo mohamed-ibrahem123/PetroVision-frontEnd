@@ -4,7 +4,6 @@ import { Button } from '../../../components/ui/Button'
 import { ArrowRightIcon, CheckIcon } from '../../../components/ui/icons'
 import { AuthLayout } from '../components/AuthLayout'
 import { Stepper } from '../components/Stepper'
-import { APPROVER, isSignupRole } from '../roles'
 import { SIGNUP_STEPS } from '../schemas/signupSchema'
 import type { SignupSubmittedState } from './SignUpPage'
 import styles from './SignUpSubmittedPage.module.css'
@@ -23,10 +22,8 @@ export function SignUpSubmittedPage() {
   // Opened directly (bookmark, refresh in another tab): there is nothing to confirm.
   if (!isSubmittedState(state)) return <Navigate to="/sign-up" replace />
 
-  const approver = isSignupRole(state.role) ? APPROVER[state.role] : 'an administrator'
-
   return (
-    <AuthLayout title="Welcome to PETRO VISION" progress={<Stepper steps={SIGNUP_STEPS.map(s => s.title)} current={SIGNUP_STEPS.length} />}>
+    <AuthLayout title="Request access" progress={<Stepper steps={SIGNUP_STEPS.map(s => s.title)} current={SIGNUP_STEPS.length} />}>
       <section className={styles.content} aria-labelledby="submitted-title">
         <div className={styles.badge} aria-hidden="true">
           <CheckIcon />
@@ -37,7 +34,7 @@ export function SignUpSubmittedPage() {
         <p className={styles.message}>{state.message}</p>
         <ol className={styles.steps} aria-label="What happens next">
           <li>
-            <strong>1.</strong> {approver.charAt(0).toUpperCase() + approver.slice(1)} reviews your request.
+            <strong>1.</strong> Your facility reviews your request and emails you the decision.
           </li>
           <li>
             <strong>2.</strong> Once it is approved, sign in with your employee ID or email.

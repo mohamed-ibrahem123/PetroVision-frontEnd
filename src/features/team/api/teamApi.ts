@@ -1,13 +1,15 @@
 import { authorizedRequest } from '../../../lib/api/authorized'
-import type { ActivityEntry, Agent, AgentDetail, AgentStatus, CameraRequest, Permission, RequestStatus, SignupRequest } from './types'
+import type { ActivityEntry, Agent, AssignableRole, AgentDetail, AgentStatus, CameraRequest, Permission, RequestStatus, SignupRequest } from './types'
 
 // AgentsController, SignupRequestsController, CameraRequestsController and ActivityController.
-// The API keeps every call to the manager's own department.
+// The API scopes managers to their own department.
 export const teamApi = {
   signups: (signal?: AbortSignal) => authorizedRequest<SignupRequest[]>('/api/SignupRequests', { signal }),
   signup: (userId: number, signal?: AbortSignal) => authorizedRequest<SignupRequest>(`/api/SignupRequests/${userId}`, { signal }),
-  approveSignup: (userId: number, permissions: Permission[]) =>
-    authorizedRequest<SignupRequest>(`/api/SignupRequests/${userId}/approve`, { method: 'POST', body: { permissions } }),
+  approveSignup: (userId: number, body: { permissions: Permission[]; role?: AssignableRole; departmentId?: number }) =>
+    authorizedRequest<SignupRequest>(`/api/SignupRequests/${userId}/approve`, { method: 'POST', body }),
+  routeSignup: (userId: number, departmentId: number) =>
+    authorizedRequest<SignupRequest>(`/api/SignupRequests/${userId}/route`, { method: 'POST', body: { departmentId } }),
   rejectSignup: (userId: number, reason: string) =>
     authorizedRequest<SignupRequest>(`/api/SignupRequests/${userId}/reject`, { method: 'POST', body: { reason } }),
 

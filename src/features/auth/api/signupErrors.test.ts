@@ -9,15 +9,11 @@ describe('mapSignupError', () => {
   })
 
   it('maps ASP.NET validation keys to form fields', () => {
-    const error = new ApiError(400, 'validation', 'x', { Email: ['The Email field is not a valid e-mail address.'], '$.role': ['bad role'], Other: ['other'] })
+    const error = new ApiError(400, 'validation', 'x', { Email: ['The Email field is not a valid e-mail address.'], '$.employeeCode': ['bad code'], Other: ['other'] })
     expect(mapSignupError(error)).toEqual({
-      fields: { email: 'The Email field is not a valid e-mail address.', role: 'bad role' },
+      fields: { email: 'The Email field is not a valid e-mail address.', employeeCode: 'bad code' },
       banner: 'other',
     })
-  })
-
-  it('handles a department that was removed', () => {
-    expect(mapSignupError(new ApiError(400, 'validation', 'Department not found.')).fields.departmentId).toMatch(/no longer available/)
   })
 
   it('falls back to a banner', () => {

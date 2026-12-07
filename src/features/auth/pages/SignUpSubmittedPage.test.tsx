@@ -18,20 +18,20 @@ const renderAt = (state?: unknown) => {
 
 describe('SignUpSubmittedPage', () => {
   it("shows the server's message and who approves the request", async () => {
-    renderAt({ message: "Sign-up request submitted. Waiting for the owner's approval.", role: 'Manager' })
+    renderAt({ message: "Sign-up request submitted. Waiting for the owner's approval." })
 
     expect(screen.getByRole('heading', { name: 'Request submitted' })).toHaveFocus()
     expect(screen.getByText(/waiting for the owner's approval/i)).toBeInTheDocument()
-    expect(screen.getByText(/the facility owner reviews your request/i)).toBeInTheDocument()
+    expect(screen.getByText(/your facility reviews your request/i)).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: /go to sign in/i }))
     expect(screen.getByText('sign-in form')).toBeInTheDocument()
   })
 
   it('marks every step as complete', () => {
-    renderAt({ message: 'ok', role: 'Agent' })
+    renderAt({ message: 'ok' })
     expect(screen.queryByRole('listitem', { current: 'step' })).not.toBeInTheDocument()
-    expect(screen.getAllByText(', completed')).toHaveLength(3)
+    expect(screen.getAllByText(', completed')).toHaveLength(2)
   })
 
   it('sends a direct visit back to the sign-up form', () => {

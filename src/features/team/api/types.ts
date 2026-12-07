@@ -25,12 +25,14 @@ export interface AgentDetail extends Agent {
   handledIncidents: number
 }
 
+export type AssignableRole = Exclude<UserRole, 'Owner'>
+
 export interface SignupRequest {
   userId: number
   fullName: string
   employeeCode: string
   email: string
-  role: UserRole
+  role: AssignableRole | 'Unassigned'
   departmentId: number | null
   department: string | null
   appliedAt: string

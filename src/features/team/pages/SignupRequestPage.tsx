@@ -1,12 +1,16 @@
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { Alert } from '../../../components/ui/Alert'
+import { SelectField } from '../../../components/ui/SelectField'
+import { getSession } from '../../../lib/auth/session'
+import { useDepartments } from '../../auth/hooks/useDepartments'
+import { ROLE_TITLE } from '../../../app/shell/navigation'
 import { Button } from '../../../components/ui/Button'
 import { pushToast } from '../../../components/ui/toast/toastStore'
 import { ApiError } from '../../../lib/api/client'
 import { formatDayTime } from '../../../lib/format'
 import { scheduleDashboardRefresh } from '../../dashboard/dashboardStore'
-import type { Permission, SignupRequest } from '../api/types'
+import type { AssignableRole, Permission, SignupRequest } from '../api/types'
 import { teamApi } from '../api/teamApi'
 import { BackLink, Email, Fact, Pill } from '../components/bits'
 import { PermissionToggles } from '../components/PermissionToggles'
@@ -54,9 +58,14 @@ export function SignupRequestPage() {
 
 function Review({ request }: { request: SignupRequest }) {
   const navigate = useNavigate()
-  const isAgent = request.role === 'Agent'
+  const isOwner = getSession()?.user.role === 'Owner'
+  const [role, setRole] = useState<AssignableRole | ''>(request.role === 'Unassigned' ? '' : request.role)
+  const [departmentId, setDepartmentId] = useState(request.departmentId?.toString() ?? '')
+  const isAgent = isOwner ? role === 'Agent' : true
+  const ready = !isOwner || (!!role && !!departmentId)
   const [permissions, setPermissions] = useState<Permission[]>([])
-  const [approving, setApproving] = useState(false)
+  const [saving, setSaving] = useState<'approve' | 'route'>()
+  const busy = saving !== undefined
   const [rejecting, setRejecting] = useState(false)
   const [failure, setFailure] = useState<string>()
 
@@ -66,15 +75,24 @@ function Review({ request }: { request: SignupRequest }) {
     navigate(LIST, { replace: true })
   }
 
-  const approve = async () => {
+  const decide = async (action: 'approve' | 'route') => {
+    if (!ready || busy) return
     setFailure(undefined)
-    setApproving(true)
+    setSaving(action)
     try {
-      await teamApi.approveSignup(request.userId, isAgent ? permissions : [])
-      done('Request approved')
+      if (action === 'route') {
+        await teamApi.routeSignup(request.userId, Number(departmentId))
+        done('Sent to department manager')
+      } else {
+        await teamApi.approveSignup(request.userId, {
+          permissions: isAgent ? permissions : [],
+          ...(isOwner && role ? { role, departmentId: Number(departmentId) } : {}),
+        })
+        done('Request approved')
+      }
     } catch (error) {
-      setFailure(decisionError(error, 'approve'))
-      setApproving(false)
+      setFailure(decisionError(error, action === 'route' ? 'route' : 'approve'))
+      setSaving(undefined)
     }
   }
 
@@ -100,37 +118,42 @@ function Review({ request }: { request: SignupRequest }) {
             <Fact label="Email">
               <Email address={request.email} />
             </Fact>
-            <Fact label="Role">{request.role}</Fact>
+            <Fact label="Assignment">{request.role === 'Unassigned' ? 'Unassigned' : ROLE_TITLE[request.role]}</Fact>
             <Fact label="Department">{request.department ?? '—'}</Fact>
             <Fact label="Applied">{formatDayTime(request.appliedAt)}</Fact>
           </dl>
         </section>
         <div className={styles.stack}>
+          {isOwner && <OwnerAssignment role={role} departmentId={departmentId} onRole={setRole} onDepartment={setDepartmentId} busy={busy} />}
           {isAgent && (
             <section className={styles.panel} aria-labelledby="new-permissions">
               <div className={styles.panelHeader}>
                 <h2 id="new-permissions" className={styles.panelTitle}>
                   Permissions
                 </h2>
-                <button type="button" className={styles.linkButton} onClick={() => setPermissions(normalize(SENIOR_TEMPLATE))} disabled={approving}>
+                <button type="button" className={styles.linkButton} onClick={() => setPermissions(normalize(SENIOR_TEMPLATE))} disabled={busy}>
                   Apply Senior template
                 </button>
               </div>
-              <PermissionToggles value={permissions} onChange={setPermissions} disabled={approving} single />
-              <p className={styles.note}>All off by default. You can change them later in Permissions.</p>
+              <PermissionToggles value={permissions} onChange={setPermissions} disabled={busy} single />
+              <p className={styles.note}>{isOwner ? 'These permissions apply to direct approval. A department manager sets permissions on routed requests.' : 'All off by default. You can change them later in Permissions.'}</p>
             </section>
           )}
           <section className={styles.panel} aria-label="Decision">
             <div className={styles.decision}>
-              <Button type="button" variant="secondary" onClick={() => setRejecting(true)} disabled={approving}>
+              <Button type="button" variant="secondary" onClick={() => setRejecting(true)} disabled={busy}>
                 Reject
               </Button>
-              <Button type="button" onClick={() => void approve()} loading={approving} loadingText="Approving…">
+              {isOwner && isAgent && (
+                <Button type="button" variant="secondary" disabled={!ready || busy} loading={saving === 'route'}
+                  onClick={() => void decide('route')}>Send to manager</Button>
+              )}
+              <Button type="button" disabled={!ready || busy} onClick={() => void decide('approve')} loading={saving === 'approve'} loadingText="Approving…">
                 Approve
               </Button>
             </div>
             <p className={styles.note}>
-              Approving activates the account and emails the person. Rejecting needs a reason, which is emailed to them.
+              {isOwner ? 'Approval activates the account. Sending it to a manager keeps it pending.' : 'Approval activates the account and emails the employee.'}
             </p>
           </section>
         </div>
@@ -153,5 +176,33 @@ function Review({ request }: { request: SignupRequest }) {
         />
       )}
     </>
+  )
+}
+
+interface AssignmentProps {
+  role: AssignableRole | ''
+  departmentId: string
+  busy: boolean
+  onRole: (role: AssignableRole | '') => void
+  onDepartment: (id: string) => void
+}
+
+function OwnerAssignment({ role, departmentId, busy, onRole, onDepartment }: AssignmentProps) {
+  const list = useDepartments()
+  return (
+    <section className={styles.panel} aria-labelledby="assignment-heading">
+      <h2 id="assignment-heading" className={styles.panelTitle}>Access assignment</h2>
+      <div className={styles.assignmentFields}>
+        <SelectField id="request-role" label="Role" placeholder="Choose a role" disabled={busy} required value={role}
+          options={[{ value: 'Agent', label: ROLE_TITLE.Agent }, { value: 'Manager', label: ROLE_TITLE.Manager }]}
+          onChange={event => onRole(event.target.value === 'Manager' ? 'Manager' : 'Agent')} />
+        <SelectField id="request-department" label="Department" placeholder={list.status === 'loading' ? 'Loading departments…' : 'Choose a department'}
+          disabled={busy || list.status !== 'ready'} required value={departmentId}
+          options={list.departments.map(department => ({ value: String(department.id), label: department.name }))}
+          onChange={event => onDepartment(event.target.value)} />
+      </div>
+      {list.status === 'error' && <Alert actionLabel="Try again" onAction={list.retry}>{list.message}</Alert>}
+      {list.status === 'ready' && list.departments.length === 0 && <p className={styles.note}><Link to={LIST}>Add a department</Link> before approving this request.</p>}
+    </section>
   )
 }

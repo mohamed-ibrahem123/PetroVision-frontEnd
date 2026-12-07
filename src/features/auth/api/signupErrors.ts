@@ -8,14 +8,12 @@ export interface SignupErrorResult {
   banner?: string
 }
 
-// ASP.NET reports validation errors by C# property name ("Email", "$.role" for JSON binding errors).
+// ASP.NET reports validation errors by C# property name (for example, "Email").
 const SERVER_FIELD: Record<string, SignupField> = {
   fullname: 'fullName',
   email: 'email',
   password: 'password',
   employeecode: 'employeeCode',
-  role: 'role',
-  departmentid: 'departmentId',
 }
 
 const toField = (key: string) => SERVER_FIELD[key.replace(/^\$\./, '').toLowerCase()]
@@ -32,9 +30,6 @@ export function mapSignupError(error: unknown): SignupErrorResult {
   }
 
   if (error.kind === 'validation') {
-    if (detail.includes('department not found')) return { fields: { departmentId: 'This department is no longer available. Choose another one.' } }
-    if (detail.includes('owner')) return { fields: { role: 'Owner accounts cannot be requested here. Choose Safety Agent or Safety Manager.' } }
-
     const fields: SignupErrorResult['fields'] = {}
     const unmatched: string[] = []
     for (const [key, messages] of Object.entries(error.fieldErrors)) {

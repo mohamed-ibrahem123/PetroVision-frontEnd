@@ -32,7 +32,7 @@ export function navigationFor(user: User): NavSection[] {
       {
         title: 'Management',
         items: [
-          { to: '/team', label: 'Managers', icon: <UsersIcon /> },
+          { to: '/team', label: 'Account requests', icon: <UsersIcon /> },
           { to: '/team-log', label: 'Team log', icon: <ChatIcon /> },
           { to: '/analytics', label: 'Analytics', icon: <ChartIcon /> },
         ],

@@ -338,7 +338,7 @@ describe('Dashboard (owner)', () => {
 
     expect(await screen.findByText('All departments · 4 departments')).toBeInTheDocument()
     expect(screen.getByText('Fire detected')).toBeInTheDocument()
-    expect(screen.getByText('Wants to manage Unit 3')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Review Sara N.' })).toHaveAttribute('href', '/team/sign-ups/20')
     expect(api.calls.some(c => c.route === 'GET /api/Dashboard')).toBe(false)
   })
 })

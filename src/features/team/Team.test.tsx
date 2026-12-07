@@ -406,3 +406,25 @@ describe('Camera requests', () => {
     expect(screen.queryByRole('button', { name: 'Test connection' })).not.toBeInTheDocument()
   })
 })
+
+describe('Facility owner account review', () => {
+  it('requires a role and department, then routes the request to the manager', async () => {
+    signIn({ role: 'Owner' })
+    const applicant = signup({ role: 'Unassigned', department: null, departmentId: null })
+    const { calls } = mockApi({
+      'GET /api/SignupRequests/21': () => jsonResponse(200, applicant),
+      'GET /api/SignupRequests': () => jsonResponse(200, [applicant]),
+      'GET /api/Departments': () => jsonResponse(200, [{ id: 9, name: 'Process Safety' }]),
+      'POST /api/SignupRequests/21/route': () => jsonResponse(200, { ...applicant, role: 'Agent', departmentId: 9 }),
+    })
+    const { user, router } = renderAt('/team/sign-ups/21')
+    const approve = await screen.findByRole('button', { name: 'Approve' })
+    expect(approve).toBeDisabled()
+    await user.selectOptions(screen.getByRole('combobox', { name: /role/i }), 'Agent')
+    await user.selectOptions(screen.getByRole('combobox', { name: /department/i }), '9')
+    expect(approve).toBeEnabled()
+    await user.click(screen.getByRole('button', { name: 'Send to manager' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/team/sign-ups'))
+    expect(calls.find(call => call.route.endsWith('/route'))?.body).toEqual({ departmentId: 9 })
+  })
+})

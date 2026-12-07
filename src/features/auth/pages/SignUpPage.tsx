@@ -9,24 +9,20 @@ import { authApi } from '../api/authApi'
 import { mapSignupError } from '../api/signupErrors'
 import { AuthLayout } from '../components/AuthLayout'
 import { Stepper } from '../components/Stepper'
-import { useDepartments } from '../hooks/useDepartments'
 import { SIGNUP_STEPS, signupSchema, stepOfField, toSignupRequest, type SignupField, type SignupFormValues } from '../schemas/signupSchema'
 import { clearSignupDraft, loadSignupDraft, saveSignupDraft } from '../signupDraft'
 import { PersonalStep } from '../steps/PersonalStep'
 import { ReviewStep } from '../steps/ReviewStep'
-import { WorkStep } from '../steps/WorkStep'
 import styles from './SignUpPage.module.css'
 
 const LAST_STEP = SIGNUP_STEPS.length - 1
 
 export interface SignupSubmittedState {
   message: string
-  role: string
 }
 
 export function SignUpPage() {
   const navigate = useNavigate()
-  const departments = useDepartments()
   const [step, setStep] = useState(0)
   const [banner, setBanner] = useState<string>()
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -70,12 +66,11 @@ export function SignUpPage() {
     try {
       const { message } = await authApi.signup(toSignupRequest(values))
       clearSignupDraft()
-      navigate('/sign-up/submitted', { replace: true, state: { message, role: values.role } satisfies SignupSubmittedState })
+      navigate('/sign-up/submitted', { replace: true, state: { message } satisfies SignupSubmittedState })
     } catch (error) {
       const { fields, banner } = mapSignupError(error)
       const invalid = Object.keys(fields) as SignupField[]
       for (const field of invalid) setError(field, { type: 'server', message: fields[field] })
-      if (fields.departmentId) departments.retry()
       setBanner(banner)
       showErrors(invalid)
     }
@@ -85,13 +80,13 @@ export function SignUpPage() {
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     if (step === LAST_STEP) return void handleSubmit(onValid, onInvalid)(event)
-    event.preventDefault() // Enter on steps 1-2 means "Next"
+    event.preventDefault() // Enter on the details step opens the review
     void next()
   }
 
   return (
     <AuthLayout
-      title="Welcome to PETRO VISION"
+      title="Request access"
       subtitle="Request access to the PetroVision 360 facility safety management platform."
       progress={<Stepper steps={SIGNUP_STEPS.map(s => s.title)} current={step} />}
     >
@@ -104,8 +99,7 @@ export function SignUpPage() {
           {banner && <Alert>{banner}</Alert>}
 
           {step === 0 && <PersonalStep />}
-          {step === 1 && <WorkStep departments={departments} />}
-          {step === 2 && <ReviewStep departments={departments.departments} onEdit={target => goTo(target)} />}
+          {step === 1 && <ReviewStep onEdit={() => goTo(0)} />}
 
           <div className={styles.actions}>
             {step > 0 && (

@@ -12,7 +12,7 @@ async function pendingApprovals(signal: AbortSignal) {
   const [signups, cameras] = await Promise.all([teamApi.signups(signal), teamApi.cameraRequests('Pending', signal)])
   return [
     ...signups.map(row => ({ key: `signup-${row.userId}-${row.attempt}`, title: `Sign-up request from ${row.fullName}`,
-      subtitle: [row.role, row.department].filter(Boolean).join(' · '), date: row.appliedAt, href: `/team/sign-ups/${row.userId}`, type: 'Sign-up' })),
+      subtitle: row.department ?? 'Assigned for review', date: row.appliedAt, href: `/team/sign-ups/${row.userId}`, type: 'Sign-up' })),
     ...cameras.map(row => ({ key: `camera-${row.id}`, title: `Camera request from ${row.requestedBy}`,
       subtitle: `${row.type} · ${row.after.name}`, date: row.createdAt, href: `/team/camera-requests/${row.id}`, type: 'Camera' })),
   ].sort((a, b) => Date.parse(b.date) - Date.parse(a.date))

@@ -1,5 +1,5 @@
 import { useFormContext, useFormState, useWatch } from 'react-hook-form'
-import { MailIcon, UserIcon } from '../../../components/ui/icons'
+import { IdCardIcon, MailIcon, UserIcon } from '../../../components/ui/icons'
 import { PasswordField } from '../../../components/ui/PasswordField'
 import { TextField } from '../../../components/ui/TextField'
 import { PasswordRequirements } from '../components/PasswordRequirements'
@@ -40,6 +40,20 @@ export function PersonalStep() {
         required
         error={errors.email?.message}
         {...register('email')}
+      />
+      <TextField
+        id="employeeCode"
+        label="Employee ID"
+        icon={<IdCardIcon />}
+        placeholder="e.g. EMP-1001"
+        autoComplete="off"
+        autoCapitalize="characters"
+        spellCheck={false}
+        maxLength={LIMITS.employeeCodeMax}
+        required
+        hint="Use the ID on your company badge."
+        error={errors.employeeCode?.message}
+        {...register('employeeCode')}
       />
       <div className={styles.passwordGroup}>
         <PasswordField
