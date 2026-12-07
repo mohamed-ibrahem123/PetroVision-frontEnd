@@ -136,7 +136,7 @@ function Review({ request }: { request: SignupRequest }) {
                 </button>
               </div>
               <PermissionToggles value={permissions} onChange={setPermissions} disabled={busy} single />
-              <p className={styles.note}>All off by default. You can change them later in Permissions.</p>
+              <p className={styles.note}>{isOwner ? 'These permissions apply to direct approval. A department manager sets permissions on routed requests.' : 'All off by default. You can change them later in Permissions.'}</p>
             </section>
           )}
           <section className={styles.panel} aria-label="Decision">
