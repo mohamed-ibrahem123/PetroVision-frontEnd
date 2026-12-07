@@ -155,6 +155,17 @@ new alert, dismiss it with a reason, or escalate it and open the linked incident
 
 Deploy the matching API with `GET /api/Alerts/page` and the `ProtectAlertWorkflow` migration before this frontend.
 
+## Notes and team activity
+
+- **Notes** contains announcements, the department chat and shift handovers. Announcement publishing and pinning
+  follow department permissions. Read receipts are saved to the API. Chat messages are saved by the server and
+  refreshed through SignalR.
+- **Team Logs** filters department activity by date, actor and action. Managers, owners and agents with
+  `ViewTeamLogs` can open it. **My Activity** shows the signed-in user's actions.
+- **Inbox** opens the manager's pending sign-up and camera approvals. Its read markers are saved in the browser.
+
+Deploy the matching API and apply the `AddTeamChat` migration before deploying these pages.
+
 ## Incidents
 
 Open **Incidents** in the sidebar, or follow an incident from the dashboard, live monitoring or a notification.

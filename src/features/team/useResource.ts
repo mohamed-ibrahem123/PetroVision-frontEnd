@@ -8,7 +8,8 @@ import { acquireRealtimeConnection, getRealtimeStatus, subscribeToEvents, subscr
 const RELOAD_DEBOUNCE_MS = 400
 
 export type RequestKind = 'signup' | 'camera'
-type ReloadKind = RequestKind | 'incident' | 'alert'
+type NotesKind = 'announcement' | 'handover' | 'chat'
+type ReloadKind = RequestKind | NotesKind | 'incident' | 'alert'
 
 type State<T> = { key: string } & ({ status: 'loading' } | { status: 'error'; error: string } | { status: 'ready'; data: T; error?: string })
 
@@ -55,22 +56,26 @@ export function useResource<T>(key: string, load: (signal: AbortSignal) => Promi
     if (reloadOnRef.current.length === 0) return
     let timer: ReturnType<typeof setTimeout> | undefined
     const reload = () => {
-      clearTimeout(timer)
-      timer = setTimeout(() => setVersion(v => v + 1), RELOAD_DEBOUNCE_MS)
+      if (timer !== undefined) return
+      timer = setTimeout(() => {
+        timer = undefined
+        setVersion(v => v + 1)
+      }, RELOAD_DEBOUNCE_MS)
     }
     const release = acquireRealtimeConnection()
     const stopEvents = subscribeToEvents((event, payload) => {
       if ((event === 'IncidentCreated' || event === 'IncidentUpdated') && reloadOnRef.current.includes('incident')) reload()
       if ((event === 'AlertCreated' || event === 'AlertUpdated') && reloadOnRef.current.includes('alert')) reload()
-      const kind = (payload as { kind?: RequestKind } | null)?.kind
+      const kind = (payload as { kind?: RequestKind | NotesKind } | null)?.kind
       if (event === 'TeamRequestsChanged' && kind && reloadOnRef.current.includes(kind)) reload()
+      if (event === 'NotesChanged' && kind && reloadOnRef.current.includes(kind)) reload()
     })
     const stopStatus = subscribeToStatus(status => {
       if (status === 'live') reload() // back after a drop: changes may have been missed
     })
-    const offlinePoll = reloadOnRef.current.some(kind => kind === 'incident' || kind === 'alert') ? setInterval(() => {
+    const offlinePoll = setInterval(() => {
       if (getRealtimeStatus() !== 'live' && document.visibilityState === 'visible') reload()
-    }, 30_000) : undefined
+    }, 30_000)
     return () => {
       clearInterval(offlinePoll)
       clearTimeout(timer)

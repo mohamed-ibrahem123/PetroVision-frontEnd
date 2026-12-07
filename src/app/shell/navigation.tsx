@@ -33,6 +33,7 @@ export function navigationFor(user: User): NavSection[] {
         title: 'Management',
         items: [
           { to: '/team', label: 'Managers', icon: <UsersIcon /> },
+          { to: '/team-log', label: 'Team log', icon: <ChatIcon /> },
           { to: '/analytics', label: 'Analytics', icon: <ChartIcon /> },
         ],
       },
@@ -56,7 +57,7 @@ export function navigationFor(user: User): NavSection[] {
         { to: '/alerts', label: 'Alerts', icon: <BellIcon />, badge: 'alerts' },
         { to: '/incidents', label: 'Incidents', icon: <TriangleAlertIcon />, badge: 'incidents' },
         { to: '/notes', label: 'Notes', icon: <NoteIcon /> },
-        { to: '/activity', label: 'Activity', icon: <ActivityIcon /> },
+        { to: '/activity', label: 'My Activity', icon: <ActivityIcon /> },
       ],
     },
     ...(management.length ? [{ title: 'Management', items: management }] : []),

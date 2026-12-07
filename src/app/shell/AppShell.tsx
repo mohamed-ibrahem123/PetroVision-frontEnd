@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Navigate, Outlet, useNavigate } from 'react-router'
 import logo from '../../assets/brand/logo.png'
-import { MenuIcon, SignOutIcon, XIcon } from '../../components/ui/icons'
+import { MailIcon, MenuIcon, SignOutIcon, XIcon } from '../../components/ui/icons'
 import { Toaster } from '../../components/ui/toast/Toaster'
 import { clearToasts } from '../../components/ui/toast/toastStore'
 import { clearMediaToken } from '../../lib/media/mediaToken'
@@ -81,7 +81,13 @@ export function AppShell() {
             <span>Petro Vision 360</span>
           </Link>
         </div>
-        <div className={styles.user}>
+        <div className={styles.headerRight}>
+          {user.role === 'Manager' && <Link className={styles.inbox} to="/inbox">
+            <MailIcon /> <span>Inbox</span>
+            {data?.attention && data.attention.pendingSignups + data.attention.pendingCameraRequests > 0 &&
+              <span className={styles.inboxCount} aria-label="Pending requests">{data.attention.pendingSignups + data.attention.pendingCameraRequests}</span>}
+          </Link>}
+          <div className={styles.user}>
           <span className={styles.avatar} aria-hidden="true">
             {initials(user.fullName)}
           </span>
@@ -92,6 +98,7 @@ export function AppShell() {
               {user.departmentName ? ` · ${user.departmentName}` : ''}
             </span>
           </span>
+          </div>
         </div>
       </header>
 
