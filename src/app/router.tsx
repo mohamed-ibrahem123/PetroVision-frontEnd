@@ -35,7 +35,6 @@ import { AppShell } from './shell/AppShell'
 // Screens from the design that are not built yet. The sidebar and the dashboard already link to them.
 const PLANNED: [path: string, title: string][] = [
   ['floor-plan', 'Floor plan'],
-  ['analytics', 'Analytics'],
   ['settings', 'Settings'],
 ]
 
@@ -49,6 +48,7 @@ export const routes: RouteObject[] = [
     ),
     children: [
       { index: true, element: <HomePage /> },
+      { path: 'analytics', lazy: async () => ({ Component: (await import('../features/analytics/AnalyticsPage')).AnalyticsPage }) },
       { path: 'notes', element: <NotesPage />, children: [
         { index: true, element: <NotesList /> },
         { path: 'chat', element: <TeamChat /> },
