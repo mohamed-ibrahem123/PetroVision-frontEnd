@@ -1,20 +1,18 @@
 import type { ReactNode } from 'react'
 import { Link, NavLink, Outlet } from 'react-router'
-import { PlaceholderPage } from '../../../app/PlaceholderPage'
 import { getSession } from '../../../lib/auth/session'
 import { useDashboard } from '../../dashboard/dashboardStore'
 import styles from '../Team.module.css'
 
-/** Management Team is the department manager's. The owner's "Managers" screen is not built yet. */
-export function TeamGate({ children }: { children: ReactNode }) {
+export function TeamGate({ children, managerOnly = false }: { children: ReactNode; managerOnly?: boolean }) {
   const user = getSession()?.user
-  if (user?.role === 'Owner') return <PlaceholderPage title="Managers" />
+  if (user?.role === 'Owner' && !managerOnly) return children
   if (user?.role !== 'Manager') {
     return (
       <div className={styles.page}>
         <h1 className={styles.title}>Management Team</h1>
         <div className={styles.notice}>
-          <p>Only your department manager approves people and manages agents.</p>
+          <p>Only your department manager approves people and manages agents in this workspace.</p>
           <Link to="/" className={styles.textLink}>
             Back to the dashboard
           </Link>
@@ -41,7 +39,21 @@ function Tab({ to, label, count }: { to: string; label: string; count?: number }
 /** Header and tabs; the tab's screen is the outlet. Counters come from the dashboard (Pending only). */
 export function TeamLayout() {
   const { data } = useDashboard()
-  const department = getSession()?.user.departmentName
+  const user = getSession()?.user
+  const department = user?.departmentName
+  if (user?.role === 'Owner') {
+    return (
+      <div className={styles.page}>
+        <header className={styles.header}>
+          <div>
+            <h1 className={styles.title}>Account requests</h1>
+            <p className={styles.subtitle}>Review employee requests and assign access across your facility.</p>
+          </div>
+        </header>
+        <Outlet />
+      </div>
+    )
+  }
   const attention = data?.attention
 
   return (

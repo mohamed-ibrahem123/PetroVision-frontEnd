@@ -721,3 +721,13 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+.assignmentFields, .departmentForm {
+  display: grid;
+  gap: 12px;
+  margin-block: 12px;
+}
+
+.departmentForm { max-width: 460px; }
+.departmentForm button { justify-self: start; }
+.departmentList { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 10px 0 4px; padding-inline-start: 20px; }

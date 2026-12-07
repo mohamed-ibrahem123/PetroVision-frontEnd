@@ -116,10 +116,10 @@ export function OwnerDashboardPage() {
           </div>
         </article>
         <article className={styles.stat}>
-          <h2 className={styles.statLabel}>Manager requests</h2>
-          <p className={styles.statValue}>{data.managersPending}</p>
+          <h2 className={styles.statLabel}>Account requests</h2>
+          <p className={styles.statValue}>{data.pendingRequests}</p>
           <div className={styles.statFooter}>
-            <span>{data.managersPending ? 'Waiting for your approval' : 'None waiting'}</span>
+            <span>{data.pendingRequests ? 'Pending review' : 'None waiting'}</span>
             <Link className={styles.statLink} to="/team">
               Review
             </Link>
@@ -176,9 +176,9 @@ export function OwnerDashboardPage() {
                   <span>
                     <span className={styles.attentionTitle}>{request.applicant}</span>
                     <br />
-                    <span className={styles.attentionText}>Wants to manage {request.department}</span>
+                    <span className={styles.attentionText}>{request.department === '—' ? 'Unassigned' : request.department}</span>
                   </span>
-                  <Link className={styles.softButton} to="/team" aria-label={`Review ${request.applicant}`}>
+                  <Link className={styles.softButton} to={`/team/sign-ups/${request.userId}`} aria-label={`Review ${request.applicant}`}>
                     Review
                   </Link>
                 </li>

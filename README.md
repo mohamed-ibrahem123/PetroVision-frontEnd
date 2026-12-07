@@ -3,7 +3,7 @@
 React app for PetroVision 360, the AI safety monitoring platform for refineries.
 It talks to the [PetroVision API](https://github.com/mohamed-diaa-24/PetroVision) (ASP.NET Core).
 
-**Done so far:** sign-up (3 steps), sign-in, forgot / reset password, the app shell (sidebar, header) and the dashboard
+**Done so far:** access requests (2 steps), sign-in, forgot / reset password, the app shell (sidebar, header) and the dashboard
 for managers, agents and the owner, with live updates.
 
 ## Run it
@@ -62,7 +62,7 @@ src/
     api/               typed API calls and server-error mapping
     schemas/           zod validation rules (mirror the backend DTOs)
     components/        auth layout, stepper, password checklist
-    steps/             the three sign-up steps
+    steps/             account details and request review
     pages/             sign-up, submitted, sign-in, forgot / reset password
   features/dashboard/
     api/               GET /api/Dashboard (+ /owner), acknowledge incident
@@ -95,8 +95,6 @@ browser accepts is not rejected by the API for format reasons:
 | Work email | valid email, 150 characters at most |
 | Password | 8+ characters with an uppercase letter, a lowercase letter and a number; 72 bytes at most (BCrypt ignores the rest) |
 | Employee ID | 20 characters at most; letters, digits, `.`, `_`, `-` (no `@`, because sign-in treats `@` as an email) |
-| Role | Safety Agent or Safety Manager (owner accounts cannot be requested) |
-| Department | one of `GET /api/Departments` |
 
 Fields are checked when the user leaves them, then live while they fix them. Each step is checked before
 "Next". Errors the server returns (duplicate email or employee ID, removed department) send the user back
@@ -213,7 +211,7 @@ live (`TeamRequestsChanged`), without polling.
 
 | Screen | What it does |
 |---|---|
-| `/team/sign-ups` → `/team/sign-ups/:userId` | Agent sign-up requests. Approve with the permissions you choose (all off, or the Senior template), or reject with a reason. Both email the person; a rejected person can send the request again, 3 requests in total. |
+| `/team/sign-ups` → `/team/sign-ups/:userId` | The owner receives unassigned requests and can approve them with a role and department, or send Safety Agent requests to the department manager. Managers can approve routed requests with chosen permissions or reject them with a reason. |
 | `/team/agents` → `/team/agents/:id` | Active and Expired agents, online now or when last active. The profile edits permissions (saved only on **Save changes**), shows the last 5 actions and the incidents handled, and ends service (the account becomes Expired and is signed out; it can be reactivated). |
 | `/team/camera-requests` → `/team/camera-requests/:id` | Agents' add / edit / remove camera requests by status. The review shows what changes (before and after), can test the stream, and approves or rejects with a reason. |
 | `/team/permissions` | Every active agent's permissions in one table. Select agents and apply the Senior template (reassignment, team logs, announcements), edit, then save every changed row at once (all or nothing). |
