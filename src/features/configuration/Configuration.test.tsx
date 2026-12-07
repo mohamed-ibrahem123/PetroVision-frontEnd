@@ -112,7 +112,8 @@ describe('Configuration: adding a camera', () => {
     const { calls } = mockApi({ 'GET /api/Dashboard': () => jsonResponse(200, dashboard) })
     const { user } = renderAt('/configuration/cameras/new')
 
-    await user.click(await screen.findByRole('button', { name: 'Add camera' }))
+    await user.click(await screen.findByRole('checkbox', { name: /^PPE/ }))
+    await user.click(screen.getByRole('button', { name: 'Add camera' }))
     expect(screen.getByText("Enter the camera's name.")).toBeInTheDocument()
     expect(screen.getByText("Enter the camera's stream URL.")).toBeInTheDocument()
 
@@ -143,9 +144,17 @@ describe('Configuration: adding a camera', () => {
     await user.type(screen.getByLabelText(/Stream URL/), '0')
     expect(screen.queryByText('Connection test successful. (34 ms)')).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('checkbox', { name: /^Fire/ }))
+    const addCamera = screen.getByRole('button', { name: 'Add camera' })
+    expect(addCamera).toBeDisabled()
+    expect(calls.some(c => c.route === 'POST /api/Cameras')).toBe(false)
+    const fire = screen.getByRole('checkbox', { name: /^Fire/ })
+    await user.click(fire)
+    expect(addCamera).toBeEnabled()
+    await user.click(fire)
+    expect(addCamera).toBeDisabled()
+    await user.click(fire)
     await user.click(screen.getByRole('checkbox', { name: /^Smoke/ }))
-    await user.click(screen.getByRole('button', { name: 'Add camera' }))
+    await user.click(addCamera)
 
     expect(await screen.findByRole('heading', { name: 'Cam 9', level: 1 })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/configuration/cameras/9')
@@ -171,6 +180,7 @@ describe('Configuration: adding a camera', () => {
     await user.type(await screen.findByLabelText(/^Name/), 'Cam 1')
     await user.type(screen.getByLabelText(/^Location/), 'Gate A')
     await user.type(screen.getByLabelText(/Stream URL/), 'rtsp://10.0.0.5/stream1')
+    await user.click(screen.getByRole('checkbox', { name: /^PPE/ }))
     await user.click(screen.getByRole('button', { name: 'Add camera' }))
 
     expect(await screen.findByText('A camera with this name already exists in your department.')).toBeInTheDocument()
@@ -195,6 +205,12 @@ describe('Configuration: one camera', () => {
     const detection = await screen.findByRole('form', { name: 'Detection models' })
     const save = within(detection).getByRole('button', { name: 'Save detection' })
     expect(save).toBeDisabled()
+    const ppe = within(detection).getByRole('switch', { name: /^PPE/ })
+    await user.click(ppe)
+    expect(save).toBeDisabled()
+    expect(within(detection).getByText('Select at least one detection model.')).toBeInTheDocument()
+    expect(calls.some(c => c.route.startsWith('PUT'))).toBe(false)
+    await user.click(ppe)
 
     await user.click(within(detection).getByRole('switch', { name: /^Fire/ }))
     const confidence = within(detection).getAllByLabelText('Alert from')[0]!
