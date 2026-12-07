@@ -98,14 +98,14 @@ describe('SignInPage', () => {
   })
 
   it('explains why a pending account cannot sign in yet', async () => {
-    mockApi({ 'POST /api/Auth/login': () => jsonResponse(403, { status: 403, title: 'Forbidden', detail: "Your account is awaiting your manager's approval." }) })
+    mockApi({ 'POST /api/Auth/login': () => jsonResponse(403, { status: 403, title: 'Forbidden', detail: "Your access request is awaiting approval." }) })
     const user = renderSignIn()
 
     await user.type(identifier(), '4710')
     await user.type(password(), 'Agent@123')
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent("Your account is awaiting your manager's approval.")
+    expect(await screen.findByRole('alert')).toHaveTextContent("Your access request is awaiting approval.")
     expect(password()).toHaveValue('Agent@123')
   })
 

@@ -1,8 +1,6 @@
 // Mirrors the backend DTOs (PetroVision.BLL/DTOs/Auth). Enums travel as strings (JsonStringEnumConverter).
 
 export type UserRole = 'Manager' | 'Agent' | 'Owner'
-/** Roles that can be requested at sign-up; Owner accounts are created by the system. */
-export type SignupRole = Exclude<UserRole, 'Owner'>
 
 export interface Department {
   id: number
@@ -14,8 +12,6 @@ export interface SignupRequest {
   employeeCode: string
   email: string
   password: string
-  role: SignupRole
-  departmentId: number
 }
 
 export interface MessageResponse {

@@ -7,8 +7,6 @@ const valid: SignupFormValues = {
   password: 'Str0ngPass',
   confirmPassword: 'Str0ngPass',
   employeeCode: ' EMP-4821 ',
-  role: 'Agent',
-  departmentId: '2',
 }
 
 const errorsFor = (values: Partial<SignupFormValues>) => {
@@ -29,7 +27,7 @@ describe('signupSchema', () => {
     const result = signupSchema.safeParse(emptySignupForm)
     expect(result.success).toBe(false)
     const paths = new Set(result.error?.issues.map(i => i.path[0]))
-    expect([...paths].sort()).toEqual(['confirmPassword', 'departmentId', 'email', 'employeeCode', 'fullName', 'password', 'role'].sort())
+    expect([...paths].sort()).toEqual(['confirmPassword', 'email', 'employeeCode', 'fullName', 'password'].sort())
   })
 
   it.each([
@@ -75,14 +73,6 @@ describe('signupSchema', () => {
     expect(errorsFor({ employeeCode }).employeeCode).toBeDefined()
   })
 
-  it('only offers the roles sign-up allows', () => {
-    expect(errorsFor({ role: 'Owner' }).role).toBe('Select your role.')
-    expect(errorsFor({ role: '' }).role).toBe('Select your role.')
-  })
-
-  it('requires a department', () => {
-    expect(errorsFor({ departmentId: '' }).departmentId).toBe('Select your department.')
-  })
 })
 
 describe('toSignupRequest', () => {
@@ -92,8 +82,6 @@ describe('toSignupRequest', () => {
       email: 'mona.k@petrovision.com',
       password: 'Str0ngPass',
       employeeCode: 'EMP-4821',
-      role: 'Agent',
-      departmentId: 2,
     })
   })
 })

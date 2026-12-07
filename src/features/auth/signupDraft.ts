@@ -2,7 +2,7 @@ import { emptySignupForm, type SignupFormValues } from './schemas/signupSchema'
 
 // Keeps the sign-up form across a refresh. Passwords are never written to storage.
 const KEY = 'petrovision.signup.draft'
-const KEPT = ['fullName', 'email', 'employeeCode', 'role', 'departmentId'] as const
+const KEPT = ['fullName', 'email', 'employeeCode'] as const
 
 export function loadSignupDraft(): SignupFormValues {
   try {
