@@ -16,6 +16,8 @@ export const DETECTION_MODELS: readonly DetectionModelInfo[] = [
   { type: 'Smoke', name: 'Smoke', description: 'Smoke in view, often before flames show. Raises a high alert.', pausable: false },
 ]
 
+export const MODEL_REQUIRED = 'Select at least one detection model.'
+
 export const modelName = (type: DetectionType) => DETECTION_MODELS.find(m => m.type === type)?.name ?? type
 
 // CameraModelDto: defaults and [Range] limits.

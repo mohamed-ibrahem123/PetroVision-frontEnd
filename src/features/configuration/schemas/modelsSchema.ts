@@ -1,6 +1,6 @@
 import * as z from 'zod'
 import type { CameraModel, DetectionType } from '../api/types'
-import { DETECTION_MODELS, MODEL_LIMITS } from '../models'
+import { DETECTION_MODELS, MODEL_LIMITS, MODEL_REQUIRED } from '../models'
 
 // One row per known model. Confidence is edited as a percent (70) and sent as a fraction (0.7).
 
@@ -20,7 +20,7 @@ const modelRow = z.object({
 
 export const modelsSchema = z.object(
   Object.fromEntries(DETECTION_MODELS.map(m => [m.type, modelRow])) as Record<DetectionType, typeof modelRow>,
-)
+).refine(values => Object.values(values).some(model => model.isEnabled), MODEL_REQUIRED)
 
 export type ModelRowValues = z.infer<typeof modelRow>
 export type ModelsValues = z.infer<typeof modelsSchema>

@@ -6,7 +6,7 @@ import { Button } from '../../../components/ui/Button'
 import { formatTime } from '../../../lib/format'
 import type { Camera, CameraModel } from '../api/types'
 import { saveErrorMessage } from '../errors'
-import { DETECTION_MODELS, MODEL_LIMITS, modelsInCatalogOrder } from '../models'
+import { DETECTION_MODELS, MODEL_LIMITS, MODEL_REQUIRED, modelsInCatalogOrder } from '../models'
 import { fromModelsValues, modelsSchema, toModelsValues, type ModelsValues } from '../schemas/modelsSchema'
 import { Section } from './Section'
 import styles from '../Configuration.module.css'
@@ -34,6 +34,7 @@ export function DetectionSection({ camera, canEdit, onSave }: DetectionSectionPr
     resetOptions: { keepDirtyValues: true },
   })
   const current = useWatch({ control })
+  const hasEnabledModel = DETECTION_MODELS.some(model => current[model.type]?.isEnabled)
 
   const onValid = async (values: ModelsValues) => {
     setFailure(undefined)
@@ -117,9 +118,10 @@ export function DetectionSection({ camera, canEdit, onSave }: DetectionSectionPr
 
         {canEdit && (
           <div className={styles.sectionActions}>
-            <Button type="submit" disabled={!isDirty} loading={isSubmitting} loadingText="Saving…">
+            <Button type="submit" disabled={!isDirty || !hasEnabledModel} aria-describedby={!hasEnabledModel ? 'detection-models-required' : undefined} loading={isSubmitting} loadingText="Saving…">
               Save detection
             </Button>
+            {!hasEnabledModel && <span id="detection-models-required" role="status" className={styles.muted}>{MODEL_REQUIRED}</span>}
             {isDirty && (
               <button type="button" className={styles.textButton} onClick={() => reset(toModelsValues(modelsInCatalogOrder(camera.models)))}>
                 Discard changes

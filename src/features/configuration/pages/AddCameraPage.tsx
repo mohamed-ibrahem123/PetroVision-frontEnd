@@ -13,7 +13,7 @@ import type { DetectionType } from '../api/types'
 import { AccessNotice } from '../components/AccessNotice'
 import { CameraFields } from '../components/CameraFields'
 import { fieldErrorsOf, saveErrorMessage } from '../errors'
-import { DETECTION_MODELS, defaultModel } from '../models'
+import { DETECTION_MODELS, defaultModel, MODEL_REQUIRED } from '../models'
 import { cameraDetailsSchema, detailsFieldFor, type CameraDetailsValues } from '../schemas/cameraSchema'
 import styles from '../Configuration.module.css'
 
@@ -46,6 +46,8 @@ export function AddCameraPage() {
   const toggle = (type: DetectionType, on: boolean) => setModels(current => (on ? [...current, type] : current.filter(t => t !== type)))
 
   const onValid = async (values: CameraDetailsValues) => {
+    if (models.length === 0) return
+
     setFailure(undefined)
     try {
       const camera = await camerasApi.create({
@@ -86,9 +88,9 @@ export function AddCameraPage() {
 
         <CameraFields idPrefix="new-camera" register={register} control={control} trigger={trigger} errors={errors} />
 
-        <fieldset className={styles.modelChoice}>
+        <fieldset className={styles.modelChoice} aria-describedby="new-camera-models-help">
           <legend className={styles.legend}>What should it watch for?</legend>
-          <p className={styles.muted}>You can change this and tune each model later. A camera with none selected is not monitored.</p>
+          <p id="new-camera-models-help" className={styles.muted}>{MODEL_REQUIRED} You can tune models later.</p>
           <div className={styles.choiceList}>
             {DETECTION_MODELS.map(m => (
               <label key={m.type} className={styles.choice}>
@@ -103,7 +105,7 @@ export function AddCameraPage() {
         </fieldset>
 
         <div className={styles.formActions}>
-          <Button type="submit" loading={isSubmitting} loadingText="Adding…">
+          <Button type="submit" disabled={models.length === 0} aria-describedby="new-camera-models-help" loading={isSubmitting} loadingText="Adding…">
             Add camera
           </Button>
           <Link to="/configuration" className={styles.textLink}>
