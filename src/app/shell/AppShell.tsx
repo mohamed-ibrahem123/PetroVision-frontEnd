@@ -1,29 +1,31 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useReducer, useState } from 'react'
 import { Link, NavLink, Navigate, Outlet, useNavigate } from 'react-router'
 import logo from '../../assets/brand/logo.png'
 import { MailIcon, MenuIcon, SignOutIcon, XIcon } from '../../components/ui/icons'
+import { ProfileAvatar } from '../../components/ui/ProfileAvatar'
 import { Toaster } from '../../components/ui/toast/Toaster'
 import { clearToasts } from '../../components/ui/toast/toastStore'
 import { clearMediaToken } from '../../lib/media/mediaToken'
 import { IncidentBanner } from '../../features/dashboard/components/IncidentBanner'
 import { getDashboardSnapshot, startDashboardUpdates, useDashboard } from '../../features/dashboard/dashboardStore'
-import { clearSession, getSession, onSessionExpired } from '../../lib/auth/session'
+import { clearSession, getSession, onSessionExpired, updateSessionProfile } from '../../lib/auth/session'
+import type { User } from '../../features/auth/api/types'
+import type { AccountContext } from '../../features/settings/accountContext'
+import { useProfilePhoto } from '../../features/settings/useProfilePhoto'
 import styles from './AppShell.module.css'
 import { navigationFor, ROLE_TITLE, type BadgeKey } from './navigation'
 import { startRealtimeToasts } from './realtimeToasts'
 
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map(part => part[0]!.toUpperCase())
-    .join('')
-
 export function AppShell() {
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [, refreshProfile] = useReducer((revision: number) => revision + 1, 0)
   const user = getSession()?.user
+  const photoUrl = useProfilePhoto(user)
+  const updateUser = useCallback((updated: User) => {
+    updateSessionProfile(updated)
+    refreshProfile()
+  }, [])
   const isStaff = user !== undefined && user.role !== 'Owner'
   const { data } = useDashboard()
 
@@ -87,18 +89,16 @@ export function AppShell() {
             {data?.attention && data.attention.pendingSignups + data.attention.pendingCameraRequests > 0 &&
               <span className={styles.inboxCount} aria-label="Pending requests">{data.attention.pendingSignups + data.attention.pendingCameraRequests}</span>}
           </Link>}
-          <div className={styles.user}>
-          <span className={styles.avatar} aria-hidden="true">
-            {initials(user.fullName)}
-          </span>
-          <span className={styles.userText}>
-            <span className={styles.userName}>{user.fullName}</span>
-            <span className={styles.userRole}>
-              {ROLE_TITLE[user.role]}
-              {user.departmentName ? ` · ${user.departmentName}` : ''}
+          <Link to="/settings" className={styles.user} aria-label={`Account settings for ${user.fullName}`}>
+            <ProfileAvatar name={user.fullName} src={photoUrl} />
+            <span className={styles.userText}>
+              <span className={styles.userName}>{user.fullName}</span>
+              <span className={styles.userRole}>
+                {ROLE_TITLE[user.role]}
+                {user.departmentName ? ` · ${user.departmentName}` : ''}
+              </span>
             </span>
-          </span>
-          </div>
+          </Link>
         </div>
       </header>
 
@@ -147,7 +147,7 @@ export function AppShell() {
       </nav>
 
       <main className={styles.main} id="main">
-        <Outlet />
+        <Outlet context={{ user, updateUser, photoUrl } satisfies AccountContext} />
       </main>
       <Toaster />
     </div>

@@ -12,7 +12,7 @@ export async function authorizedRequest<T>(path: string, options: Omit<RequestOp
   try {
     return await apiRequest<T>(path, { ...options, token: session.token })
   } catch (error) {
-    if (error instanceof ApiError && error.kind === 'unauthorized') expireSession()
+    if (error instanceof ApiError && error.kind === 'unauthorized' && getSession()?.token === session.token) expireSession()
     throw error
   }
 }

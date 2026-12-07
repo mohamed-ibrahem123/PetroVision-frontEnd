@@ -28,14 +28,8 @@ import { SignupRequestPage } from '../features/team/pages/SignupRequestPage'
 import { SignupRequestsTab } from '../features/team/pages/SignupRequestsTab'
 import { TeamGate, TeamLayout } from '../features/team/pages/TeamLayout'
 import { NotFoundPage } from './NotFoundPage'
-import { PlaceholderPage } from './PlaceholderPage'
 import { RequireAuth } from './RequireAuth'
 import { AppShell } from './shell/AppShell'
-
-// Screens from the design that are not built yet. The sidebar and the dashboard already link to them.
-const PLANNED: [path: string, title: string][] = [
-  ['settings', 'Settings'],
-]
 
 export const routes: RouteObject[] = [
   {
@@ -47,6 +41,7 @@ export const routes: RouteObject[] = [
     ),
     children: [
       { index: true, element: <HomePage /> },
+      { path: 'settings', lazy: async () => ({ Component: (await import('../features/settings/SettingsPage')).SettingsPage }) },
       { path: 'analytics', lazy: async () => ({ Component: (await import('../features/analytics/AnalyticsPage')).AnalyticsPage }) },
       { path: 'notes', element: <NotesPage />, children: [
         { index: true, element: <NotesList /> },
@@ -83,7 +78,6 @@ export const routes: RouteObject[] = [
       { path: 'team/sign-ups/:userId', element: <TeamGate><SignupRequestPage /></TeamGate> },
       { path: 'team/agents/:id', element: <TeamGate><AgentProfilePage /></TeamGate> },
       { path: 'team/camera-requests/:id', element: <TeamGate><CameraRequestPage /></TeamGate> },
-      ...PLANNED.map(([path, title]) => ({ path, element: <PlaceholderPage title={title} /> })),
     ],
   },
   { path: '/sign-in', element: <SignInPage /> },

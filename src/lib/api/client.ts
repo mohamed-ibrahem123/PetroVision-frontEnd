@@ -74,16 +74,19 @@ export interface RequestOptions {
   body?: unknown
   token?: string | null
   signal?: AbortSignal
+  responseType?: 'blob'
 }
 
-export async function apiRequest<T>(path: string, { method = 'GET', body, token, signal }: RequestOptions = {}): Promise<T> {
+export async function apiRequest<T>(path: string, { method = 'GET', body, token, signal, responseType }: RequestOptions = {}): Promise<T> {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(new DOMException('Timeout', 'TimeoutError')), TIMEOUT_MS)
   const onAbort = () => controller.abort(signal?.reason)
   signal?.addEventListener('abort', onAbort, { once: true })
+  if (signal?.aborted) onAbort()
 
-  const headers: Record<string, string> = { Accept: 'application/json' }
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  const formData = body instanceof FormData
+  const headers: Record<string, string> = { Accept: responseType === 'blob' ? 'image/jpeg' : 'application/json' }
+  if (body !== undefined && !formData) headers['Content-Type'] = 'application/json'
   if (token) headers.Authorization = `Bearer ${token}`
 
   let response: Response
@@ -91,7 +94,7 @@ export async function apiRequest<T>(path: string, { method = 'GET', body, token,
     response = await fetch(`${BASE_URL}${path}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: formData ? body : JSON.stringify(body),
       signal: controller.signal,
     })
   } catch (error) {
@@ -105,5 +108,6 @@ export async function apiRequest<T>(path: string, { method = 'GET', body, token,
 
   if (!response.ok) throw await toApiError(response)
   if (response.status === 204) return undefined as T
+  if (responseType === 'blob') return (await response.blob()) as T
   return (await response.json()) as T
 }

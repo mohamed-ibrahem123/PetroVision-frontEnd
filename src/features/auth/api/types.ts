@@ -37,6 +37,7 @@ export interface User {
   departmentId: number | null
   departmentName: string | null
   mustChangePassword: boolean
+  profilePhotoVersion?: string | null
   permissions: string[]
 }
 
