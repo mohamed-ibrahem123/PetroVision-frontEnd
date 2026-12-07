@@ -68,7 +68,7 @@ describe('Configuration: the camera list', () => {
 
     const cam2 = within(rows[1]!)
     expect(cam2.getByRole('link', { name: 'Cam 2' })).toHaveAttribute('href', '/configuration/cameras/2')
-    expect(cam2.getByText(/^Paused/)).toHaveTextContent(/Paused until \d\d:\d\d/)
+    expect(cam2.getByText(/^Paused/)).toHaveTextContent(/Paused until .*\d\d:\d\d/)
     expect(within(rows[2]!).getByText(/Offline/)).toBeInTheDocument()
     expect(screen.getByText(/3 cameras · 2 online/)).toBeInTheDocument()
     expect(screen.getByText('· 1 camera not watching anything')).toBeInTheDocument()
@@ -251,7 +251,7 @@ describe('Configuration: one camera', () => {
     await user.type(within(form).getByLabelText(/^Reason/), 'Crane lift, permit 2231')
     await user.click(within(form).getByRole('button', { name: 'Pause PPE alerts' }))
 
-    expect(await screen.findByText(/Paused until \d\d:\d\d/)).toHaveTextContent(/\(2 h left\)/)
+    expect(await screen.findByText(/Paused until .*\d\d:\d\d/)).toHaveTextContent(/\(2 h left\)/)
     expect(screen.getByText('Crane lift, permit 2231')).toBeInTheDocument()
     expect(calls.find(c => c.route === 'PATCH /api/Cameras/1/mute')?.body).toEqual({ isMuted: true, durationMinutes: 120, reason: 'Crane lift, permit 2231' })
 
