@@ -46,7 +46,7 @@ it('lets a manager inspect a day and view the incident series independently', as
   render(<MemoryRouter><AnalyticsPage /></MemoryRouter>)
   await user.click(await screen.findByRole('button', { name: '1 Dec, 0 alerts, 0 incidents' }))
   expect(screen.getByRole('button', { name: '1 Dec, 0 alerts, 0 incidents' })).toHaveAttribute('aria-pressed', 'true')
-  await user.click(screen.getByRole('button', { name: 'Incidents', exact: true }))
+  await user.click(screen.getByRole('button', { name: /^Incidents$/ }))
   expect(screen.getByRole('button', { name: '7 Dec, 3 alerts, 1 incident' })).toHaveAttribute('aria-pressed', 'true')
   expect(screen.getByText('2m 0s')).toBeVisible()
 })
